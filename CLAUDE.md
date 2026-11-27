@@ -13,5 +13,6 @@ Wszystkie treści są w tablicy `T` na początku `<script>`. Każdy czas ma:
 ## Zasady przy dopisywaniu ćwiczeń
 - Nowe ćwiczenia dopisuj **wyłącznie na końcu** list `mc` / `ty` — indeksy są zapisane w przeglądarce jako historia błędów.
 - Raport postępów (przycisk na stronie) podaje słabe tematy jako `[klucz]` — dopisuj ćwiczenia z tymi kluczami.
+- Moduł bez osi czasu (np. pytania z czasownikami modalnymi): `kind:'aux'`, `zone:null`, `shape:null`, opcjonalnie `words` (słowo, tłumaczenie, zdanie, pytanie, odpowiedź) i `usesTitle`.
 - Nowy czas: dodaj obiekt do `T` (z `zone`: always/now/past/future, `shape`: dots/wave/x-past/x-future) i usuń go z `SOON`.
 - Treści po polsku, przykłady po angielsku. Po zmianie sprawdź składnię skryptu (`node --check`).

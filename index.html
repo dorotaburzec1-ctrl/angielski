@@ -96,6 +96,11 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .wbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:320px}.wbar i{display:block;height:100%;background:var(--bad)}
 #reptxt{width:100%;font:14px/1.5 Inter,system-ui,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .topicbar{font-size:15px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.topicbar button{min-height:36px;padding:4px 12px;font-size:14px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.wc{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card)}
+.wh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:6px}
+.wh b{font-family:Fredoka,sans-serif;font-size:24px;color:var(--c)}.wh span{color:var(--mut);font-size:15px}
+.wc .ex{border:0;padding-bottom:0}
 footer{font-size:14px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -134,7 +139,7 @@ footer{font-size:14px;color:var(--mut)}
 </div></section>
 
 <section class="band"><div class="in">
-<h2>Moduły: czas po czasie</h2>
+<h2>Moduły: czas po czasie i pytania</h2>
 <div class="tabs" id="tabs"></div>
 <p class="soon" id="soon"></p>
 <div id="mod"></div>
@@ -153,7 +158,8 @@ const TOPICS={
 s3:'3. osoba: -s / -es / -ies',doDoes:'do / does w pytaniach i przeczeniach',freq:'słowa częstotliwości i ich miejsce',psUse:'kiedy Present Simple (fakty, rozkłady)',
 be:'am / is / are + -ing',ingSpell:'pisownia -ing',stative:'czasowniki stanu (know, like, want…)',pcUse:'kiedy Present Continuous (Look!, now, plany)',
 did:'did + forma podstawowa',irr:'czasowniki nieregularne',ed:'regularne -ed',wasWere:'was / were',
-will:'will + forma podstawowa',wont:'won\'t = will not',willUse:'kiedy will (decyzje, opinie, obietnice)'};
+will:'will + forma podstawowa',wont:'won\'t = will not',willUse:'kiedy will (decyzje, opinie, obietnice)',
+inv:'pytanie przez zamianę kolejności',noDo:'be, can, must… bez do / does',modalMean:'które słowo pasuje znaczeniem (may, shall, must…)',shortAns:'krótkie odpowiedzi (Yes, I can)',haveQ:'have: Have you got? / Do you have?',needDare:'need i dare – dwie konstrukcje'};
 const T=[
 {id:'present-simple',name:'Present Simple',pl:'teraźniejszy prosty',col:'#2f6fde',zone:'always',tag:'zawsze, zwykle, fakty',sig:'do / does / he-she-it + -s',shape:'dots',
 uses:[['Nawyki i rutyna','I drink coffee every morning.','Piję kawę każdego ranka.'],['Fakty i prawdy ogólne','Water boils at 100 degrees.','Woda wrze w 100 stopniach.'],['Rozkłady jazdy i godziny otwarcia','The train leaves at 8:15.','Pociąg odjeżdża o 8:15.'],['Stany, uczucia, opinie','I like jazz and I know the answer.','Lubię jazz i znam odpowiedź.']],
@@ -198,7 +204,27 @@ errors:[['She will goes.','She will go.','po will bez -s'],['I will to call you.
 mc:[['The phone is ringing. I ___ it!',['\'ll answer','answer','answered'],'Decyzja w tej chwili → will.','willUse'],['I think it ___ tomorrow.',['will rain','rains','rained'],'I think + tomorrow → will.','willUse'],['She ___ be 30 next year.',['will','wills','is'],'will bez -s dla wszystkich.','will'],['Don\'t worry, I ___ tell anyone.',['won\'t','don\'t','willn\'t'],'Obietnica → won\'t.','wont'],['___ you help me, please?',['Will','Do','Are'],'Prośba → Will you…?','willUse'],['Maybe they ___ late.',['will be','will are','are be'],'Po will forma podstawowa: be.','will'],['I promise I ___ you tomorrow.',['will call','call','called'],'I promise → will.','willUse'],['He probably ___ the exam.',['will pass','will passes','passes'],'probably → will + forma podstawowa.','will'],
 ['It\'s cold. I ___ the window.',['\'ll close','close','closed'],'Decyzja w tej chwili → will.','willUse'],['I\'m sure she ___ like this film. It\'s boring.',['won\'t','doesn\'t','willn\'t'],'Przewidywanie, przeczenie → won\'t.','wont'],['Will you ___ me tomorrow?',['call','calls','to call'],'Po will forma podstawowa, bez to.','will'],['I hope you ___ better soon.',['will feel','feel will','will feels'],'will + forma podstawowa.','will'],['Next year she ___ 50.',['will be','will is','be'],'Po will zawsze be.','will'],['___ it rain tomorrow?',['Will','Does','Is'],'Pytanie o przyszłość → Will.','willUse']],
 ty:[['I ___ you with your bags. (help)',['will help'],'Propozycja → will + help.','will'],['She ___ tomorrow. (not / come)',['will not come'],'won\'t + come.','wont'],['___ you open the window, please? (will)',['will'],'Prośba → Will.','willUse'],['I think we ___ the match. (win)',['will win'],'I think → will.','willUse'],['They ___ here soon. (be)',['will be'],'soon → will be.','will'],['He ___ your birthday. (not / forget)',['will not forget'],'won\'t + forget.','wont'],['Maybe it ___ next week. (snow)',['will snow'],'maybe → will.','will'],['I promise I ___ you. (call)',['will call'],'I promise → will.','willUse'],
-['I ___ you a postcard. (send)',['will send'],'will + forma podstawowa.','will'],['Don\'t worry, I ___ late. (not / be)',['will not be'],'won\'t + be.','wont'],['I\'m hungry. I think I ___ a sandwich. (make)',['will make'],'Decyzja teraz → will.','willUse'],['She probably ___ the job. (get)',['will get'],'probably → will.','will'],['I\'m sure you ___ the exam. (pass)',['will pass'],'I\'m sure → will.','willUse'],['I promise we ___ it again. (not / do)',['will not do'],'Obietnica → won\'t.','wont']]}
+['I ___ you a postcard. (send)',['will send'],'will + forma podstawowa.','will'],['Don\'t worry, I ___ late. (not / be)',['will not be'],'won\'t + be.','wont'],['I\'m hungry. I think I ___ a sandwich. (make)',['will make'],'Decyzja teraz → will.','willUse'],['She probably ___ the job. (get)',['will get'],'probably → will.','will'],['I\'m sure you ___ the exam. (pass)',['will pass'],'I\'m sure → will.','willUse'],['I promise we ___ it again. (not / do)',['will not do'],'Obietnica → won\'t.','wont']]},
+{id:'pytania-modalne',kind:'aux',name:'Pytania: can, must, will…',pl:'czasowniki posiłkowe i modalne',col:'#7a3fb8',zone:null,shape:null,tag:'pytania bez do / does',sig:'słowo przed podmiot',usesTitle:'Jak zadać pytanie',
+words:[['be','być (am / is / are, was / were)','She is tired.','Is she tired?','Yes, she is.'],
+['have (got)','mieć; posiłkowe w have got i Present Perfect','You have got a car.','Have you got a car?','Yes, I have.'],
+['can','móc, umieć, potrafić','You can swim.','Can you swim?','Yes, I can.'],
+['may','móc (pozwolenie, uprzejmie); może (możliwość)','I may come in.','May I come in?','Yes, you may.'],
+['must','musieć','We must leave now.','Must we leave now?','No, you needn\'t.'],
+['ought to','powinien (rada, obowiązek moralny)','We ought to help him.','Ought we to help him?','Yes, we ought to.'],
+['will','tworzy przyszłość; w pytaniu także prośba','You will help me.','Will you help me?','Yes, I will.'],
+['shall','propozycja: czy mam…?, może…? (z I / we)','We shall dance.','Shall we dance?','Yes, let\'s.'],
+['need','potrzebować; modalnie: czy muszę?','I need to go now.','Need I go now?','No, you needn\'t.'],
+['dare','odważyć się, śmieć','He dares to ask.','Dare he ask?','No, he daren\'t.']],
+uses:[['Zamień kolejność – słowo idzie przed podmiot','You can swim. → Can you swim?','Umiesz pływać. → Czy umiesz pływać?'],['Pytanie z where, what, when… – słowo zaraz po nim','Where can I park?','Gdzie mogę zaparkować?'],['Krótka odpowiedź powtarza to samo słowo','Can you swim? – Yes, I can. / No, I can\'t.','Tak, umiem. / Nie, nie umiem.'],['Przeczenie – samo not, bez don\'t','I can\'t swim. You mustn\'t smoke here.','Nie umiem pływać. Nie wolno tu palić.']],
+form:[['+','podmiot + słowo + czasownik','She can drive.'],['−','podmiot + słowo + not + czasownik','She can\'t drive.'],['?','słowo + podmiot + czasownik?','Can she drive? – Yes, she can.']],
+kw:['be','have (got)','can','may','must','ought to','will','shall','need','dare'],
+kwNote:'Po can, may, must, will, shall (oraz need i dare użytych modalnie) czasownik stoi bez to i bez -s: She can swim (nie: cans, can to swim). Wyjątek: ought to – „to” zostaje.',
+tricks:[['Słowo-wytrych na początek','Te słowa same robią pytanie: przestaw je przed podmiot. Do / does nie jest potrzebne.'],['Modalne nie mają -s','he can, she must, it may – nigdy cans ani musts.'],['Must I…? – No, you needn\'t','Na pytanie z must odpowiadamy przecząco needn\'t albo don\'t have to. Mustn\'t znaczy „nie wolno”.'],['Shall = propozycja','Shall I…? to „Czy mam…?”, Shall we…? to „Może…?”. W pozostałych pytaniach używaj will.'],['Need i dare mają dwie twarze','Modalnie (książkowo): Need I go? Dare he ask? Jak zwykły czasownik (częściej): Do I need to go? Does he dare to ask?'],['Have: z got czy bez?','Have you got a car? – bez do. Do you have a car? – z do. Obie formy są poprawne, nie mieszaj ich.']],
+errors:[['Do you can swim?','Can you swim?','can bez do'],['She cans drive.','She can drive.','modalne bez -s'],['Can you to help me?','Can you help me?','bez to'],['Must I go? – No, you mustn\'t.','No, you needn\'t.','mustn\'t = nie wolno'],['Have you a car?','Have you got a car? / Do you have a car?','got albo do']],
+mc:[['___  (Czy umiesz pływać?)',['Can you swim?','Do you can swim?','Are you can swim?'],'can robi pytanie samo: zamieniasz kolejność, bez do.','noDo'],['___  (Czy ona jest zmęczona?)',['Is she tired?','Does she tired?','Does she be tired?'],'be: Is + podmiot, bez does.','noDo'],['___ I come in?  (uprzejmie: Czy mogę wejść?)',['May','Do','Must'],'May I…? = Czy mogę…? – grzeczna prośba.','modalMean'],['___ I open the window?  (propozycja: Czy mam otworzyć okno?)',['Shall','Do','Must'],'Shall I…? = Czy mam…? – propozycja.','modalMean'],['___ you help me, please?  (prośba: Pomożesz mi?)',['Will','Shall','Ought'],'Will you…? = prośba.','modalMean'],['___ we leave now?  (Czy musimy już iść?)',['Must','May','Shall'],'must = musieć.','modalMean'],['___ you got a car?  (Czy masz samochód?)',['Have','Do','Are'],'have got → Have you got…?','haveQ'],['___ you have a car?  (Czy masz samochód?)',['Do','Have','Are'],'Bez got have to zwykły czasownik → Do you have…?','haveQ'],['Can you drive? – Yes, I ___.',['can','do','drive'],'Krótka odpowiedź powtarza to samo słowo.','shortAns'],['Are they at home? – No, they ___.',['aren\'t','don\'t','isn\'t'],'they → aren\'t.','shortAns'],['___ I to call her?  (Czy powinienem do niej zadzwonić?)',['Ought','Must','Do'],'Tylko ought ma po sobie to: Ought I to…? Na co dzień częściej: Should I…?','modalMean'],['Need I ___ now?  (Czy muszę już iść? – książkowo)',['go','to go','going'],'need modalnie: bez to – Need I go?','needDare'],['Do I need ___ now?  (Czy muszę już iść?)',['to go','go','going'],'need jak zwykły czasownik: do + need + to.','needDare'],['How ___ you say that!  (Jak śmiesz tak mówić!)',['dare','need','may'],'How dare you…! = Jak śmiesz…!','needDare'],['Must I pay now? – No, you ___.',['needn\'t','mustn\'t','can\'t'],'needn\'t = nie musisz. mustn\'t = nie wolno.','shortAns']],
+ty:[['She can swim. → ___ swim?',['Can she'],'can idzie przed podmiot.','inv'],['They are at school. → ___ at school?',['Are they'],'are przed podmiot.','inv'],['He will come. → ___ come?',['Will he'],'will przed podmiot.','inv'],['You have got a dog. → ___ got a dog?',['Have you'],'have got: have przed podmiot.','haveQ'],['We must wait. → ___ wait?',['Must we'],'must przed podmiot.','inv'],['I may sit here. → ___ sit here?',['May I'],'May I…? = Czy mogę…?','inv'],['It is cold. → ___ cold?',['Is it'],'is przed podmiot.','inv'],['Can you swim? – Yes, I ___.',['can'],'Krótka odpowiedź: to samo słowo.','shortAns'],['Is he your brother? – No, he ___.',['isn\'t'],'he → isn\'t.','shortAns'],['Will you call me? – Yes, I ___.',['will'],'Yes, I will.','shortAns'],['___ we go to the cinema? (shall)',['Shall'],'Shall we…? = Może…? – propozycja.','modalMean'],['___ I use your phone? (may)',['May'],'May I…? – uprzejma prośba o pozwolenie.','modalMean'],['You have a car. → ___ have a car?',['Do you'],'Bez got: Do you have…?','haveQ'],['We ought to go. → ___ to go?',['Ought we'],'ought + podmiot + to.','inv'],['You need to work today. → ___ need to work today?',['Do you'],'need z to = zwykły czasownik → Do you need to…?','needDare']]}
+
 ];
 const SOON=['Present Perfect','Past Continuous','be going to','Present Perfect Continuous','Past Perfect','Future Continuous','Future Perfect'];
 const TRICKS=[['Słowo-sygnał decyduje','Zanim wybierzesz czas, znajdź w zdaniu słowo kluczowe (yesterday, now, every day, tomorrow). To ono podpowiada odpowiedź.'],['Posiłkowy robi robotę','Pytanie i przeczenie zawsze budujesz przez do/does, did, am/is/are albo will. Główny czasownik wtedy się nie zmienia.'],['Jedna „końcówka” na zdanie','Albo -s, albo does. Albo -ed, albo did. Nigdy obie naraz: Does he work? Did she go?'],['Myśl obrazkiem','Kropki = regularnie, fala = trwa teraz, X za tobą = zakończone, X przed tobą = przyszłość. Każdy moduł ma swój rysunek.'],['Shadowing','Odsłuchaj zdanie przyciskiem głośnika i powtórz na głos 3 razy, za każdym razem zmieniając podmiot: I, she, they.'],['Słabe punkty','Strona liczy, w których tematach się mylisz, i częściej podsuwa zadania właśnie z nich. Wracaj do nich następnego dnia.'],['Zasada 80/20','Te cztery czasy wystarczą do większości codziennych rozmów. Opanuj je dobrze, zanim przejdziesz dalej.']];
@@ -233,10 +259,11 @@ const tip=$('#tip');tip.style.setProperty('--c',t.col);tip.innerHTML=`<b>„${es
 $('#tricks').innerHTML=TRICKS.map(x=>`<div class="card"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('');
 
 /* ===== DETEKTOR ===== */
-const POOL=T.flatMap(t=>t.kw.map(k=>({k,t:t.id})));
+const TENSES=T.filter(t=>t.zone);
+const POOL=TENSES.flatMap(t=>t.kw.map(k=>({k,t:t.id})));
 const det={streak:0,best:0,cur:null};
 const detNew=()=>{det.cur=POOL[Math.random()*POOL.length|0];detDraw()};
-const detDraw=res=>{$('#det').innerHTML=`<div class="word">${esc(det.cur.k)}</div><div><div class="tb">${T.map(t=>`<button style="--c:${t.col}" data-d="${t.id}" ${res?'disabled':''} class="${res?(t.id===det.cur.t?'ok':'no'):''}">${t.name}</button>`).join('')}</div><p class="fb">${res==='ok'?'<span class="y">Dobrze!</span> ':res==='bad'?`<span class="n">Nie tym razem.</span> „${esc(det.cur.k)}” to sygnał czasu ${byId(det.cur.t).name}. `:''}Seria: <b>${det.streak}</b> · rekord: <b>${det.best}</b></p>${res==='bad'?'<button class="go" style="background:var(--ink);border-color:var(--ink);color:var(--bg)" data-next>Dalej</button>':''}</div>`};
+const detDraw=res=>{$('#det').innerHTML=`<div class="word">${esc(det.cur.k)}</div><div><div class="tb">${TENSES.map(t=>`<button style="--c:${t.col}" data-d="${t.id}" ${res?'disabled':''} class="${res?(t.id===det.cur.t?'ok':'no'):''}">${t.name}</button>`).join('')}</div><p class="fb">${res==='ok'?'<span class="y">Dobrze!</span> ':res==='bad'?`<span class="n">Nie tym razem.</span> „${esc(det.cur.k)}” to sygnał czasu ${byId(det.cur.t).name}. `:''}Seria: <b>${det.streak}</b> · rekord: <b>${det.best}</b></p>${res==='bad'?'<button class="go" style="background:var(--ink);border-color:var(--ink);color:var(--bg)" data-next>Dalej</button>':''}</div>`};
 $('#det').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.hasAttribute('data-next'))return detNew();
 if(!b.dataset.d)return;if(b.dataset.d===det.cur.t){det.streak++;det.best=Math.max(det.best,det.streak);detDraw('ok');setTimeout(detNew,800)}else{det.streak=0;detDraw('bad')}});
@@ -275,14 +302,15 @@ if(k==='x-past')m=X(140);if(k==='x-future')m=`<path d="M306 30 Q380 4 440 30" fi
 return `<svg viewBox="0 0 600 100" role="img" aria-label="Rysunek czasu na osi" style="color:var(--ink)">${ax}${m}</svg>`};
 const fill=s=>esc(s).replace('___','<span class="gap">&nbsp;</span>');
 const bare=s=>s.replace(/\s*\([^)]*\)\s*$/,'');
-const sentence=it=>{const s=bare(it[0]).replace('___',it[1][0]).replace(/\s+/g,' ').replace(/ '(ll|s|m|re)\b/g,"'$1");return s.charAt(0).toUpperCase()+s.slice(1)};
+const sentence=it=>{const s=bare(it[0]).replace('___',it[1][0]).replace(/\s+/g,' ').replace(/ '(ll|s|m|re)\b/g,"'$1");return (s.charAt(0).toUpperCase()+s.slice(1)).replace(/→ (\w)/,(m,c)=>'→ '+c.toUpperCase())};
 
 const Q={};
 const render=topic=>{const t=cur;tabs();
 $('#mod').innerHTML=`<div class="mod" style="--c:${t.col}">
-<h2>${t.name} <span class="muted" style="font-size:.6em">– czas ${t.pl}</span></h2>
-<div class="shape">${shapeSvg(t.shape,t.col)}<div class="lb"><span>przeszłość</span><span>teraz</span><span>przyszłość</span></div></div>
-<div class="sec"><h3>Kiedy używamy</h3>${t.uses.map(u=>`<div class="ex"><div class="t"><span class="muted" style="font-size:14px">${esc(u[0])}</span><b>${esc(u[1])}</b><i>${esc(u[2])}</i></div>${spk(u[1])}</div>`).join('')}</div>
+<h2>${t.name} <span class="muted" style="font-size:.6em">– ${t.zone?'czas ':''}${t.pl}</span></h2>
+${t.shape?`<div class="shape">${shapeSvg(t.shape,t.col)}<div class="lb"><span>przeszłość</span><span>teraz</span><span>przyszłość</span></div></div>`:''}
+${t.words?`<div class="sec"><h3>Słowa i tłumaczenie</h3><div class="wgrid">${t.words.map(w=>`<div class="wc"><div class="wh"><b>${esc(w[0])}</b><span>${esc(w[1])}</span></div><div class="ex"><div class="t"><i>${esc(w[2])}</i><b>${esc(w[3])}</b><i>– ${esc(w[4])}</i></div>${spk(w[3]+' '+w[4])}</div></div>`).join('')}</div></div>`:''}
+<div class="sec"><h3>${t.usesTitle||'Kiedy używamy'}</h3>${t.uses.map(u=>`<div class="ex"><div class="t"><span class="muted" style="font-size:14px">${esc(u[0])}</span><b>${esc(u[1])}</b><i>${esc(u[2])}</i></div>${spk(u[1])}</div>`).join('')}</div>
 <div class="sec"><h3>Budowa zdania</h3><table><tbody>${t.form.map(f=>`<tr><td class="sg">${f[0]}</td><td>${esc(f[1])}<br><b>${esc(f[2])}</b></td><td style="width:52px">${spk(f[2])}</td></tr>`).join('')}</tbody></table></div>
 <div class="sec kwrow"><h3>Słowa kluczowe – Twoje podpowiedzi</h3><div class="chips">${t.kw.map(k=>`<span class="chip" style="display:inline-flex;align-items:center">${esc(k)}</span>`).join('')}</div><p class="hint">${esc(t.kwNote)}</p></div>
 <div class="sec"><h3>Triki</h3><div class="grid">${t.tricks.map(x=>`<div class="card"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('')}</div></div>
