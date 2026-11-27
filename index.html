@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Czasy angielskie krok po kroku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: przyjazny nauczyciel, konkretny, bez wodolejstwa
+   IDEA: szkolny zeszyt z osią czasu — każde słowo-sygnał przypięte do miejsca na osi
+   PICTURE: mapa słów kluczowych na osi przeszłość–teraz–przyszłość + „kształt” czasu w każdym module
+   COLOUR and TYPE: granat dominujący, biel, czerwień jako akcent; każdy czas ma swój kolor; Fredoka + Inter
+   LAYOUT: nagłówek, mapa (obraz), detektor, moduł czasu z zakładkami, quizy jeden po drugim */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1524);--ink:light-dark(#14213d,#e8eefb);--mut:light-dark(#4a5878,#a9b6d3);--soft:light-dark(#eef3fd,#172238);--line:light-dark(#d6dff0,#2a3757);--card:light-dark(#ffffff,#121c30);--hd:light-dark(#14213d,#0a1120);--red:#d72638;--ok:light-dark(#0f8a5f,#3fd19a);--bad:light-dark(#c62034,#ff6b7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:19px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:0 auto}
+header{background:var(--hd);color:#fff}header p{color:#c9d4ee;max-width:62ch;margin:0}
+header .red{display:inline-block;width:46px;height:6px;background:var(--red);border-radius:3px;margin-bottom:14px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{cursor:default}
+.muted{color:var(--mut)}
+/* mapa */
+.map{background:var(--soft);border-radius:22px;padding:clamp(14px,3vw,28px);margin-top:18px}
+.zone h3{font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.zone h3 b{color:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;background:var(--c);color:#fff;font-weight:600;border-radius:999px;padding:6px 14px;min-height:40px;font-size:15px}
+.chip.sel{outline:3px solid var(--ink);outline-offset:2px}
+.always{border-bottom:2px dashed var(--line);padding-bottom:14px;margin-bottom:6px}
+.axis{position:relative;height:46px;margin:6px 0 10px}
+.axis:before{content:"";position:absolute;left:0;right:14px;top:22px;height:4px;border-radius:2px;background:linear-gradient(90deg,#d72638 0 33%,#f08a24 33% 66%,#0e9f8f 66%)}
+.axis:after{content:"";position:absolute;right:0;top:14px;border:10px solid transparent;border-left:16px solid #0e9f8f;border-right:0}
+.axis .dots{position:absolute;left:0;right:20px;top:4px;height:10px;background:radial-gradient(circle,#2f6fde 4px,transparent 5px) 0 0/40px 10px repeat-x}
+.axis .now{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;top:13px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tip{margin-top:14px;min-height:52px;background:var(--card);border-radius:14px;padding:12px 16px;border-left:6px solid var(--c,var(--line))}
+@media(max-width:620px){.three{grid-template-columns:minmax(0,1fr)}.axis{display:none}.three .zone{border-left:5px solid var(--c);padding-left:12px}}
+/* triki ogólne */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px}
+.card h3{font-size:17px}.card p{margin:0}
+/* detektor */
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:center}
+.word{font-family:Fredoka,sans-serif;font-size:clamp(34px,6vw,56px);font-weight:600;text-align:center;background:var(--soft);border-radius:22px;padding:28px 10px}
+.tb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tb button{border-color:var(--c);color:var(--ink);font-weight:600;border-width:2px}
+.tb button.ok{background:var(--c);color:#fff}.tb button.no{opacity:.45}
+@media(max-width:620px){.det{grid-template-columns:minmax(0,1fr)}}
+/* zakładki */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.tab{font-weight:600;border-width:2px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.tab small{font-weight:400;color:var(--mut);font-size:13px}
+.tab.on{background:var(--c);border-color:var(--c);color:#fff}.tab.on small{color:#fff}
+.tab .m{width:100%;height:5px;background:var(--line);border-radius:3px;overflow:hidden}.tab .m i{display:block;height:100%;background:var(--ok)}
+.soon{font-size:14px;color:var(--mut)}
+/* moduł */
+.mod{border-top:8px solid var(--c);background:var(--card);border-radius:22px;padding:clamp(16px,3vw,30px);margin-top:10px;box-shadow:0 1px 0 var(--line)}
+.sec{margin-top:28px}.sec>h3{color:var(--c);font-size:21px}
+.shape svg{width:100%;height:auto;display:block}
+.shape .lb{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:2px}
+.ex{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.ex:last-child{border-bottom:0}.ex .t{flex:1}.ex b{display:block}.ex i{color:var(--mut);font-style:normal;font-size:15px}
+.spk{flex:none;width:44px;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--c);border-color:var(--c)}
+.spk svg{width:20px;height:20px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+.sg{font-family:Fredoka,sans-serif;font-size:24px;color:var(--c);width:44px}
+.err td:first-child{color:var(--bad);text-decoration:line-through}.err td:nth-child(2){color:var(--ok);font-weight:600}
+.kwrow .chip{background:var(--c)}
+/* quiz */
+.qz{background:var(--soft);border-radius:18px;padding:18px;min-height:260px}
+.qhead{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);gap:10px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c);transition:width .3s}
+.qs{font-size:20px;font-weight:600;margin:0 0 14px;line-height:1.5}
+.gap{display:inline-block;min-width:70px;border-bottom:3px solid var(--c);color:var(--c)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font-weight:600;font-size:17px}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.qs input{font:inherit;font-size:18px;width:min(220px,100%);padding:6px 10px;border:2px solid var(--c);border-radius:10px;background:var(--card);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.go{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+.fb{margin-top:12px;font-size:16px}.fb .y{color:var(--ok);font-weight:700}.fb .n{color:var(--bad);font-weight:700}
+.hint{background:var(--card);border-left:5px solid var(--c);padding:10px 14px;border-radius:10px;margin-top:10px}
+.big{font-family:Fredoka,sans-serif;font-size:52px;color:var(--c);line-height:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+footer{font-size:14px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<span class="red"></span>
+<h1>Czasy angielskie krok po kroku</h1>
+<p>Teoria, słowa-sygnały i dwa rodzaje ćwiczeń dla każdego czasu. Zacznij od mapy: słowo kluczowe w zdaniu prawie zawsze podpowiada, którego czasu użyć.</p>
+</div></header>
+
+<section class="band"><div class="in">
+<h2>Mapa słów kluczowych</h2>
+<p class="muted">Dotknij słowa, żeby zobaczyć, jaki czas „włącza”. Kropki u góry to rzeczy powtarzalne, oś pod nimi to czas.</p>
+<div class="map" id="map"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Siedem trików na szybki start</h2>
+<div class="grid" id="tricks"></div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="in">
+<h2>Detektor słów-sygnałów</h2>
+<p class="muted">Widzisz słowo — wskaż czas. Szybka gra na rozgrzewkę i utrwalenie mapy.</p>
+<div class="det" id="det"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Moduły: czas po czasie</h2>
+<div class="tabs" id="tabs"></div>
+<p class="soon" id="soon"></p>
+<div id="mod"></div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="in">Wyniki i błędy do powtórki zapisują się tylko w tej przeglądarce. Odsłuch zdań używa głosu wbudowanego w urządzenie.</div></footer>
+
+<script>
+{
+const T=[
+{id:'present-simple',name:'Present Simple',pl:'teraźniejszy prosty',col:'#2f6fde',zone:'always',tag:'zawsze, zwykle, fakty',sig:'do / does / he-she-it + -s',shape:'dots',
+uses:[['Nawyki i rutyna','I drink coffee every morning.','Piję kawę każdego ranka.'],['Fakty i prawdy ogólne','Water boils at 100 degrees.','Woda wrze w 100 stopniach.'],['Rozkłady jazdy i godziny otwarcia','The train leaves at 8:15.','Pociąg odjeżdża o 8:15.'],['Stany, uczucia, opinie','I like jazz and I know the answer.','Lubię jazz i znam odpowiedź.']],
+form:[['+','I / you / we / they + czasownik · he / she / it + czasownik + -s','She works in a bank.'],['−','don\'t / doesn\'t + czasownik (bez -s)','She doesn\'t work on Sundays.'],['?','Do / Does + podmiot + czasownik?','Does she work here? – Yes, she does.']],
+kw:['always','usually','often','sometimes','rarely','never','every day','every week','on Mondays','once a week','twice a year','in the morning'],
+kwNote:'Słowa częstotliwości (always, usually, never…) stoją przed czasownikiem: I usually walk. Wyjątek: po „be” – She is always late. Wyrażenia typu every day stoją na końcu zdania.',
+tricks:[['He, she, it – „S” się mieści','W 3. osobie liczby pojedynczej czasownik dostaje -s: I work → he works.'],['Does „zjada” S','Jeśli w zdaniu jest does/doesn\'t, czasownik traci -s: Does she work? (nie: works).'],['Pisownia -es i -ies','-es po s, sh, ch, x, o: watches, goes. Spółgłoska + y → -ies: study → studies (ale play → plays).'],['Czasowniki stanu','know, like, want, need, love, understand – zwykle tylko w Present Simple, nie z -ing.']],
+errors:[['She work in Warsaw.','She works in Warsaw.','3. osoba = -s'],['Does he works?','Does he work?','does już ma -s'],['I am work every day.','I work every day.','bez am/is/are']],
+mc:[['She ___ to work by bus every day.',['goes','go','is going'],'every day = rutyna, she → -s.'],['___ you like coffee?',['Do','Does','Are'],'you → do.'],['My brother ___ meat.',['doesn\'t eat','don\'t eat','doesn\'t eats'],'brother = he → doesn\'t, a czasownik bez -s.'],['Water ___ at 100 degrees.',['boils','is boiling','boil'],'Fakt naukowy → Present Simple, it → -s.'],['They usually ___ dinner at 7.',['have','has','are having'],'usually = nawyk, they bez -s.'],['Where ___ she live?',['does','do','is'],'she → does.'],['I ___ late for work.  (never)',['am never','never am','am not never'],'Po „be” słowo częstotliwości stoi za nim. Never już przeczy – bez not.'],['The shop ___ at 9 a.m. every day.',['opens','open','is opening'],'Godziny otwarcia → Present Simple.']],
+ty:[['He ___ TV every evening. (watch)',['watches'],'he + czasownik na -ch → -es.'],['We ___ on Sundays. (not / work)',['do not work'],'we → don\'t + czasownik.'],['___ she speak English? (do)',['does'],'she → does.'],['My sister ___ medicine. (study)',['studies'],'spółgłoska + y → -ies.'],['I often ___ before bed. (read)',['read'],'I → bez końcówki.'],['He ___ fish. (not / like)',['does not like'],'he → doesn\'t + like (bez -s).'],['The sun ___ in the east. (rise)',['rises'],'Fakt + it → -s.'],['They ___ to the gym twice a week. (go)',['go'],'they → forma podstawowa.']]},
+{id:'present-continuous',name:'Present Continuous',pl:'teraźniejszy ciągły',col:'#e07a10',zone:'now',tag:'teraz, w tej chwili',sig:'am / is / are + -ing',shape:'wave',
+uses:[['Coś dzieje się teraz','I am reading a book now.','Teraz czytam książkę.'],['Sytuacja tymczasowa','I\'m learning English this year.','W tym roku uczę się angielskiego.'],['Umówione plany na przyszłość','I\'m meeting Anna tomorrow.','Jutro spotykam się z Anną.'],['Irytujące nawyki z always','You\'re always losing your keys!','Ciągle gubisz klucze!']],
+form:[['+','am / is / are + czasownik + -ing','She is cooking dinner.'],['−','am not / isn\'t / aren\'t + -ing','I\'m not sleeping.'],['?','Am / Is / Are + podmiot + -ing?','Are you working today? – Yes, I am.']],
+kw:['now','right now','at the moment','currently','at present','Look!','Listen!','this week','this year','these days'],
+kwNote:'Look! i Listen! na początku zdania to prawie pewny sygnał -ing. now i at the moment stoją zwykle na końcu.',
+tricks:[['Kanapka: BE + -ing','-ing nigdy nie występuje sam. Zawsze przed nim am/is/are: I am working, nie: I working.'],['Wykrzyknik = -ing','Look! Listen! Be quiet! – ktoś zwraca uwagę na to, co dzieje się w tej sekundzie.'],['Pisownia -ing','make → making (znika -e), run → running (podwojenie), lie → lying (ie → y).'],['Czasowniki stanu nie lubią -ing','I know, I want, I like – nawet „teraz”. Nie mówimy: I am knowing.']],
+errors:[['I working now.','I am working now.','brak am'],['I am knowing him.','I know him.','know = stan'],['She is work.','She is working.','brak -ing']],
+mc:[['Look! It ___.',['is raining','rains','raining'],'Look! = dzieje się teraz → is + -ing.'],['I ___ to you right now.',['am listening','listen','listening'],'right now → am + -ing.'],['What ___ you doing?',['are','do','is'],'you → are.'],['She ___ TV at the moment.',['isn\'t watching','doesn\'t watch','not watching'],'at the moment → isn\'t + -ing.'],['I ___ the answer.',['know','am knowing','knowing'],'know to czasownik stanu – bez -ing.'],['They ___ a new house this year.',['are building','build','is building'],'this year = sytuacja tymczasowa, they → are.'],['Listen! Somebody ___ the piano.',['is playing','plays','are playing'],'Listen! → -ing, somebody → is.'],['We ___ Tom tomorrow at 5.',['are meeting','meet','meeting'],'Umówione spotkanie → Present Continuous.']],
+ty:[['She ___ dinner now. (cook)',['is cooking'],'now → is + -ing.'],['I ___ at the moment. (not / sleep)',['am not sleeping'],'I → am not + -ing.'],['___ you working today? (be)',['are'],'you → are.'],['Look! The children ___. (run)',['are running'],'run → running (podwojenie n).'],['He ___ in the garden right now. (sit)',['is sitting'],'sit → sitting.'],['We ___ an e-mail at the moment. (write)',['are writing'],'write → writing (znika -e).'],['Why ___ you laughing? (be)',['are'],'you → are.'],['I ___ a cake now. (make)',['am making'],'make → making.']]},
+{id:'past-simple',name:'Past Simple',pl:'przeszły prosty',col:'#d72638',zone:'past',tag:'wczoraj, dawno temu',sig:'did / -ed / 2. forma',shape:'x-past',
+uses:[['Zakończona czynność z podanym czasem','I visited Paris in 2019.','Odwiedziłam Paryż w 2019.'],['Seria zdarzeń jedno po drugim','I got up, had breakfast and left.','Wstałam, zjadłam śniadanie i wyszłam.'],['Dawne nawyki i stany','When I was a child, I played the piano.','Gdy byłam dzieckiem, grałam na pianinie.']],
+form:[['+','czasownik + -ed lub 2. forma nieregularna','She worked. / She went home.'],['−','didn\'t + forma podstawowa','She didn\'t go home.'],['?','Did + podmiot + forma podstawowa?','Did you see it? – Yes, I did.']],
+kw:['yesterday','last week','last year','two days ago','in 2019','when I was a child','the day before yesterday','then','once upon a time'],
+kwNote:'„ago” zawsze stoi po okresie czasu: three years ago. last week, yesterday, in 2019 – na początku lub na końcu zdania.',
+tricks:[['DID zabiera przeszłość','W pytaniu i przeczeniu did już „jest przeszły”, więc czasownik wraca do formy podstawowej: didn\'t go (nie: didn\'t went).'],['AGO = było i minęło','Widzisz ago, last, yesterday – bez zastanowienia Past Simple.'],['Wymowa -ed na trzy sposoby','/t/ worked, /d/ played, /ɪd/ wanted, needed (tylko po t i d słychać dodatkową sylabę).'],['Nieregularne w rodzinach','sing-sang, drink-drank, ring-rang · buy-bought, think-thought, bring-brought. Ucz grupami, nie alfabetycznie.']],
+errors:[['I didn\'t went.','I didn\'t go.','did + forma podstawowa'],['Did you saw it?','Did you see it?','did + forma podstawowa'],['I was go to school.','I went to school.','bez was']],
+mc:[['I ___ to London last year.',['went','go','have gone'],'last year → Past Simple, go → went.'],['She ___ come to the party yesterday.',['didn\'t','doesn\'t','wasn\'t'],'yesterday → didn\'t + come.'],['___ you see the match last night?',['Did','Do','Were'],'last night → Did + see.'],['We ___ tired after the trip.',['were','was','did'],'we → were.'],['He ___ his keys two days ago.',['lost','loses','losed'],'ago → Past Simple, lose → lost (nieregularny).'],['They didn\'t ___ the bus.',['catch','caught','catched'],'Po didn\'t forma podstawowa.'],['When I was a child, I ___ in Kraków.',['lived','live','was live'],'Dawny stan → -ed.'],['What ___ you do last weekend?',['did','do','were'],'last weekend → did.']],
+ty:[['I ___ a new phone yesterday. (buy)',['bought'],'buy → bought (nieregularny).'],['She ___ me last week. (not / call)',['did not call'],'didn\'t + call.'],['___ you enjoy the concert? (do)',['did'],'Przeszłość → Did.'],['We ___ at home last night. (be)',['were'],'we → were.'],['He ___ football two days ago. (play)',['played'],'regularny → -ed.'],['They ___ a whale in 2019. (see)',['saw'],'see → saw.'],['I ___ to work on Monday. (not / go)',['did not go'],'didn\'t + go.'],['My parents ___ in 1985. (meet)',['met'],'meet → met.']]},
+{id:'future-simple',name:'Future Simple',pl:'przyszły prosty (will)',col:'#0e9f8f',zone:'future',tag:'jutro, myślę, że…',sig:'will / won\'t + forma podstawowa',shape:'x-future',
+uses:[['Decyzja podjęta w tej chwili','The phone is ringing. I\'ll get it!','Dzwoni telefon. Odbiorę!'],['Przewidywania i opinie','I think it will rain tomorrow.','Myślę, że jutro będzie padać.'],['Obietnice, propozycje, prośby','I\'ll call you. Will you help me?','Zadzwonię. Pomożesz mi?'],['Fakty z przyszłości','I will be 40 next year.','W przyszłym roku skończę 40 lat.']],
+form:[['+','will + forma podstawowa (tak samo dla wszystkich)','She will help you.'],['−','won\'t (= will not) + forma podstawowa','She won\'t come.'],['?','Will + podmiot + forma podstawowa?','Will you help me? – Yes, I will.']],
+kw:['tomorrow','next week','next year','soon','in 2030','in two days','I think','probably','maybe','I\'m sure','I promise','I hope'],
+kwNote:'I think, I\'m sure, I hope, I promise stoją na początku zdania, probably – zaraz po will: He will probably come.',
+tricks:[['Will = jedna forma dla wszystkich','Bez -s i bez „to”: she will go (nie: will goes, will to go).'],['„Myślę, że…” → will','I think, probably, maybe, I\'m sure – to opinia o przyszłości, więc will.'],['Won\'t to nie want','won\'t /wəʊnt/ = will not. want /wɒnt/ = chcieć. Słuchaj różnicy w odsłuchu.'],['Spontanicznie = will','Decyzja w tej sekundzie: I\'ll take it! Plan ustalony wcześniej to osobny moduł (be going to).']],
+errors:[['She will goes.','She will go.','po will bez -s'],['I will to call you.','I will call you.','bez to'],['I willn\'t come.','I won\'t come.','won\'t']],
+mc:[['The phone is ringing. I ___ it!',['\'ll answer','answer','answered'],'Decyzja w tej chwili → will.'],['I think it ___ tomorrow.',['will rain','rains','rained'],'I think + tomorrow → will.'],['She ___ be 30 next year.',['will','wills','is'],'will bez -s dla wszystkich.'],['Don\'t worry, I ___ tell anyone.',['won\'t','don\'t','willn\'t'],'Obietnica → won\'t.'],['___ you help me, please?',['Will','Do','Are'],'Prośba → Will you…?'],['Maybe they ___ late.',['will be','will are','are be'],'Po will forma podstawowa: be.'],['I promise I ___ you tomorrow.',['will call','call','called'],'I promise → will.'],['He probably ___ the exam.',['will pass','will passes','passes'],'probably → will + forma podstawowa.']],
+ty:[['I ___ you with your bags. (help)',['will help'],'Propozycja → will + help.'],['She ___ tomorrow. (not / come)',['will not come'],'won\'t + come.'],['___ you open the window, please? (will)',['will'],'Prośba → Will.'],['I think we ___ the match. (win)',['will win'],'I think → will.'],['They ___ here soon. (be)',['will be'],'soon → will be.'],['He ___ your birthday. (not / forget)',['will not forget'],'won\'t + forget.'],['Maybe it ___ next week. (snow)',['will snow'],'maybe → will.'],['I promise I ___ you. (call)',['will call'],'I promise → will.']]}
+];
+const SOON=['Present Perfect','Past Continuous','be going to','Present Perfect Continuous','Past Perfect','Future Continuous','Future Perfect'];
+const TRICKS=[['Słowo-sygnał decyduje','Zanim wybierzesz czas, znajdź w zdaniu słowo kluczowe (yesterday, now, every day, tomorrow). To ono podpowiada odpowiedź.'],['Posiłkowy robi robotę','Pytanie i przeczenie zawsze budujesz przez do/does, did, am/is/are albo will. Główny czasownik wtedy się nie zmienia.'],['Jedna „końcówka” na zdanie','Albo -s, albo does. Albo -ed, albo did. Nigdy obie naraz: Does he work? Did she go?'],['Myśl obrazkiem','Kropki = regularnie, fala = trwa teraz, X za tobą = zakończone, X przed tobą = przyszłość. Każdy moduł ma swój rysunek.'],['Shadowing','Odsłuchaj zdanie przyciskiem głośnika i powtórz na głos 3 razy, za każdym razem zmieniając podmiot: I, she, they.'],['Powtórki błędów','Strona zapamiętuje pytania, w których się pomylisz. Wróć do nich następnego dnia przyciskiem „Powtórz błędy”.'],['Zasada 80/20','Te cztery czasy wystarczą do większości codziennych rozmów. Opanuj je dobrze, zanim przejdziesz dalej.']];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let store={};try{store=JSON.parse(localStorage.getItem('eng-tenses')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('eng-tenses',JSON.stringify(store))}catch(e){}};
+const st=id=>store[id]||(store[id]={mc:0,ty:0,wmc:[],wty:[]});
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.88;speechSynthesis.speak(u)}catch(e){}};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const spk=t=>`<button class="spk" data-say="${esc(t)}" aria-label="Odsłuchaj">${SPK}</button>`;
+const norm=s=>(' '+s.toLowerCase().replace(/[’‘`]/g,"'").replace(/won't/g,'will not').replace(/can't/g,'cannot').replace(/n't/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'s\b/g,' is').replace(/'ll\b/g,' will').replace(/[.,!?]/g,' ')+' ').replace(/\s+/g,' ').trim();
+const byId=id=>T.find(t=>t.id===id);
+
+/* mapa */
+const chipsOf=z=>T.filter(t=>t.zone===z).map(t=>t.kw.map(k=>`<button class="chip" style="--c:${t.col}" data-kw="${esc(k)}" data-t="${t.id}">${esc(k)}</button>`).join('')).join('');
+const zone=(z,lab)=>{const t=T.find(x=>x.zone===z);return `<div class="zone" style="--c:${t.col}"><h3>${lab} <b>→ ${t.name}</b></h3><div class="chips">${chipsOf(z)}</div></div>`};
+$('#map').innerHTML=`<div class="always">${zone('always','Regularnie, zawsze')}</div><div class="axis"><div class="dots"></div><span class="now">TERAZ</span></div><div class="three">${zone('past','Przeszłość')}${zone('now','Teraz')}${zone('future','Przyszłość')}</div><div class="tip" id="tip">Dotknij dowolnego słowa powyżej.</div>`;
+$('#map').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const t=byId(b.dataset.t);
+document.querySelectorAll('#map .chip.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+const tip=$('#tip');tip.style.setProperty('--c',t.col);tip.innerHTML=`<b>„${esc(b.dataset.kw)}”</b> → <b style="color:${t.col}">${t.name}</b> (${t.pl}): ${esc(t.sig)}. <a href="#${t.id}">Otwórz moduł</a>`});
+
+$('#tricks').innerHTML=TRICKS.map(x=>`<div class="card"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('');
+
+/* detektor */
+const POOL=T.flatMap(t=>t.kw.map(k=>({k,t:t.id})));
+const det={streak:0,best:0,cur:null};
+const detNew=()=>{det.cur=POOL[Math.random()*POOL.length|0];detDraw()};
+const detDraw=(res)=>{$('#det').innerHTML=`<div class="word">${esc(det.cur.k)}</div><div><div class="tb">${T.map(t=>`<button style="--c:${t.col}" data-d="${t.id}" ${res?'disabled':''} class="${res?(t.id===det.cur.t?'ok':'no'):''}">${t.name}</button>`).join('')}</div><p class="fb">${res==='ok'?'<span class="y">Dobrze!</span> ':res==='bad'?`<span class="n">Nie tym razem.</span> „${esc(det.cur.k)}” to sygnał czasu ${byId(det.cur.t).name}. `:''}Seria: <b>${det.streak}</b> · rekord: <b>${det.best}</b></p>${res==='bad'?'<button class="go" style="--c:var(--ink);background:var(--ink);color:var(--bg)" data-next>Dalej</button>':''}</div>`};
+$('#det').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.hasAttribute('data-next'))return detNew();
+if(!b.dataset.d)return;if(b.dataset.d===det.cur.t){det.streak++;det.best=Math.max(det.best,det.streak);detDraw('ok');setTimeout(detNew,800)}else{det.streak=0;detDraw('bad')}});
+detNew();
+
+/* zakładki */
+let cur=T[0];
+const tabs=()=>{$('#tabs').innerHTML=T.map(t=>{const s=st(t.id),p=Math.round((s.mc+s.ty)/(t.mc.length+t.ty.length)*100);return `<button class="tab ${t===cur?'on':''}" style="--c:${t.col}" data-tab="${t.id}">${t.name}<small>${t.tag}</small><span class="m" title="Najlepszy wynik ${p}%"><i style="width:${p}%"></i></span></button>`}).join('')};
+$('#soon').textContent='Wkrótce: '+SOON.join(', ')+'.';
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)location.hash=b.dataset.tab});
+
+const shapeSvg=(k,c)=>{const ax=`<line x1="10" y1="50" x2="575" y2="50" stroke="currentColor" stroke-width="3" opacity=".35"/><path d="M572 41 590 50 572 59z" fill="currentColor" opacity=".35"/><line x1="300" y1="14" x2="300" y2="86" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" opacity=".5"/>`;
+let m='';if(k==='dots')for(let x=50;x<=550;x+=50)m+=`<circle cx="${x}" cy="50" r="9" fill="${c}"/>`;
+if(k==='wave')m=`<path d="M220 50 q13 -26 26 0 t26 0 t26 0 t26 0 t26 0 t26 0" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`;
+const X=x=>`<path d="M${x-14} 36 l28 28 M${x+14} 36 l-28 28" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`;
+if(k==='x-past')m=X(140);if(k==='x-future')m=`<path d="M306 30 Q380 4 440 30" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="6 6"/>`+X(460);
+return `<svg viewBox="0 0 600 100" role="img" aria-label="Rysunek czasu na osi" style="color:var(--ink)">${ax}${m}</svg>`};
+const fill=s=>esc(s).replace('___','<span class="gap">&nbsp;</span>');
+
+const Q={};
+const render=()=>{const t=cur;tabs();
+$('#mod').innerHTML=`<div class="mod" style="--c:${t.col}">
+<h2>${t.name} <span class="muted" style="font-size:.6em">– czas ${t.pl}</span></h2>
+<div class="shape">${shapeSvg(t.shape,t.col)}<div class="lb"><span>przeszłość</span><span>teraz</span><span>przyszłość</span></div></div>
+<div class="sec"><h3>Kiedy używamy</h3>${t.uses.map(u=>`<div class="ex"><div class="t"><span class="muted" style="font-size:14px">${esc(u[0])}</span><b>${esc(u[1])}</b><i>${esc(u[2])}</i></div>${spk(u[1])}</div>`).join('')}</div>
+<div class="sec"><h3>Budowa zdania</h3><table><tbody>${t.form.map(f=>`<tr><td class="sg">${f[0]}</td><td>${esc(f[1])}<br><b>${esc(f[2])}</b></td><td style="width:52px">${spk(f[2])}</td></tr>`).join('')}</tbody></table></div>
+<div class="sec kwrow"><h3>Słowa kluczowe – Twoje podpowiedzi</h3><div class="chips">${t.kw.map(k=>`<span class="chip" style="display:inline-flex;align-items:center">${esc(k)}</span>`).join('')}</div><p class="hint">${esc(t.kwNote)}</p></div>
+<div class="sec"><h3>Triki</h3><div class="grid">${t.tricks.map(x=>`<div class="card"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('')}</div></div>
+<div class="sec"><h3>Typowe błędy Polaków</h3><table class="err"><thead><tr><th>Źle</th><th>Dobrze</th><th>Dlaczego</th></tr></thead><tbody>${t.errors.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="muted">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
+<div class="sec two"><div><h3>Quiz: wybierz odpowiedź</h3><div class="qz" id="qz-mc"></div></div><div><h3>Quiz: wpisz sam</h3><div class="qz" id="qz-ty"></div></div></div>
+</div>`;
+start('mc');start('ty')};
+
+const start=(mode,onlyWrong)=>{const s=st(cur.id),list=cur[mode].map((_,i)=>i),w=s['w'+mode];
+Q[mode]={items:shuf(onlyWrong&&w.length?w:list),i:0,score:0,wrong:[],done:false,ans:false};draw(mode)};
+const draw=mode=>{const q=Q[mode],box=$('#qz-'+mode),t=cur;if(!box)return;
+if(q.i>=q.items.length){const s=st(t.id),tot=q.items.length,full=tot===t[mode].length;
+if(full)s[mode]=Math.max(s[mode],q.score);
+const keep=s['w'+mode].filter(x=>!q.items.includes(x));s['w'+mode]=[...new Set([...keep,...q.wrong])];save();tabs();
+const msg=q.score===tot?'Perfekcyjnie!':q.score>=tot*.75?'Bardzo dobrze!':q.score>=tot/2?'Nieźle, powtórz triki.':'Wróć do teorii i spróbuj jeszcze raz.';
+box.innerHTML=`<div class="big">${q.score}/${tot}</div><p><b>${msg}</b></p><p class="muted">Najlepszy wynik w pełnym quizie: ${s[mode]}/${t[mode].length}</p><div class="row"><button class="go" data-a="again">Jeszcze raz</button>${s['w'+mode].length?`<button data-a="wrong">Powtórz błędy (${s['w'+mode].length})</button>`:''}</div>`;return}
+const it=t[mode][q.items[q.i]];
+const head=`<div class="qhead"><span>Pytanie ${q.i+1} z ${q.items.length}</span><span>Wynik: ${q.score}</span></div><div class="bar"><i style="width:${q.i/q.items.length*100}%"></i></div>`;
+if(mode==='mc'){q.opts=shuf(it[1].map((o,k)=>({o,ok:k===0})));
+box.innerHTML=head+`<p class="qs">${fill(it[0])}</p><div class="opts">${q.opts.map((x,k)=>`<button class="opt" data-o="${k}">${esc(x.o)}</button>`).join('')}</div><div class="fb"></div>`}
+else{const parts=esc(it[0]).split('___');
+box.innerHTML=head+`<p class="qs">${parts[0]}<input id="ans" aria-label="Twoja odpowiedź" autocomplete="off" autocapitalize="off" spellcheck="false">${parts[1]||''}</p><div class="row"><button class="go" data-a="check">Sprawdź</button><button data-a="hint">Podpowiedź</button></div><div class="fb"></div>`;
+const inp=box.querySelector('#ans');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q.ans?next('ty'):check()}});setTimeout(()=>inp.focus({preventScroll:true}),0)}};
+const next=mode=>{Q[mode].i++;Q[mode].ans=false;draw(mode)};
+const full=s=>s.replace(/\s*\([^)]*\)\s*$/,'');
+const check=()=>{const q=Q.ty;if(q.ans)return;const box=$('#qz-ty'),it=cur.ty[q.items[q.i]],inp=box.querySelector('#ans'),v=norm(inp.value);
+if(!v){inp.focus();return}
+q.ans=true;inp.disabled=true;const ok=it[1].some(a=>norm(a)===v);
+if(ok)q.score++;else q.wrong.push(q.items[q.i]);
+const sent=full(it[0]).replace('___',it[1][0]).replace(/^(.)/,c=>c.toUpperCase());
+box.querySelector('.fb').innerHTML=`${ok?'<span class="y">Dobrze!</span>':`<span class="n">Poprawnie:</span> <b>${esc(it[1][0])}</b>`} · ${esc(it[2])}<div class="ex"><div class="t"><b>${esc(sent)}</b></div>${spk(sent)}</div><div class="row"><button class="go" data-a="next">Dalej</button></div>`;
+box.querySelector('[data-a=next]').focus({preventScroll:true})};
+
+$('#mod').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.say)return say(b.dataset.say);
+const box=b.closest('.qz');if(!box)return;const mode=box.id.slice(3),q=Q[mode],a=b.dataset.a;
+if(a==='again')return start(mode);if(a==='wrong')return start(mode,true);if(a==='next')return next(mode);
+if(a==='check')return check();
+if(a==='hint'){const it=cur.ty[q.items[q.i]];box.querySelector('.fb').innerHTML=`<div class="hint">${esc(it[2])}</div>`;return}
+if(b.dataset.o!==undefined&&!q.ans){q.ans=true;const k=+b.dataset.o,it=cur.mc[q.items[q.i]],ok=q.opts[k].ok;
+box.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(q.opts[i].ok)x.classList.add('ok')});
+if(ok)q.score++;else{b.classList.add('bad');q.wrong.push(q.items[q.i])}
+const sent=it[0].replace(/\s*\([^)]*\)\s*$/,'').replace('___',it[1][0]).replace(/\s+/g,' ');
+box.querySelector('.fb').innerHTML=`${ok?'<span class="y">Dobrze!</span>':'<span class="n">Nie.</span>'} ${esc(it[2])}<div class="ex"><div class="t"><b>${esc(sent)}</b></div>${spk(sent)}</div><div class="row"><button class="go" data-a="next">Dalej</button></div>`}});
+$('#det').addEventListener('click',()=>{},{passive:true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b&&!b.closest('#mod'))say(b.dataset.say)});
+
+const route=()=>{const t=byId(location.hash.slice(1));if(t){cur=t;render();$('#tabs').scrollIntoView({behavior:'smooth',block:'start'})}else if(!$('#mod').innerHTML)render()};
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
