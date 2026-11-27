@@ -90,6 +90,12 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .big{font-family:Fredoka,sans-serif;font-size:52px;color:var(--c);line-height:1}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.wk{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.wk .wt{flex:1;display:flex;flex-direction:column;gap:4px}.wk .muted{font-size:14px}
+.wk .go{background:var(--c);border-color:var(--c)}
+.wbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:320px}.wbar i{display:block;height:100%;background:var(--bad)}
+#reptxt{width:100%;font:14px/1.5 Inter,system-ui,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.topicbar{font-size:15px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.topicbar button{min-height:36px;padding:4px 12px;font-size:14px}
 footer{font-size:14px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -118,6 +124,15 @@ footer{font-size:14px;color:var(--mut)}
 <div class="det" id="det"></div>
 </div></section>
 
+<section class="band" id="weakbox"><div class="in">
+<h2>Twoje słabe punkty</h2>
+<p class="muted">Strona liczy błędy w każdym temacie i częściej podsuwa zadania tam, gdzie się mylisz.</p>
+<div id="weak"></div>
+<div class="row"><button id="rep">Kopiuj raport postępów</button></div>
+<p class="muted" id="repmsg" aria-live="polite"></p>
+<textarea id="reptxt" readonly hidden rows="10"></textarea>
+</div></section>
+
 <section class="band"><div class="in">
 <h2>Moduły: czas po czasie</h2>
 <div class="tabs" id="tabs"></div>
@@ -125,10 +140,20 @@ footer{font-size:14px;color:var(--mut)}
 <div id="mod"></div>
 </div></section>
 
-<footer class="band" style="padding-top:0"><div class="in">Wyniki i błędy do powtórki zapisują się tylko w tej przeglądarce. Odsłuch zdań używa głosu wbudowanego w urządzenie.</div></footer>
+<footer class="band" style="padding-top:0"><div class="in">Wyniki i słabe punkty zapisują się tylko w tej przeglądarce. Raport postępów możesz skopiować i wkleić w czacie z Claude. Odsłuch zdań używa głosu wbudowanego w urządzenie.</div></footer>
 
 <script>
 {
+/* ===== DANE =====
+   Każde ćwiczenie: [zdanie z ___, odpowiedzi, wyjaśnienie/podpowiedź, temat]
+   mc: odpowiedzi[0] jest poprawna (kolejność losowana przy wyświetlaniu)
+   ty: lista akceptowanych odpowiedzi (skróty typu don't/won't/'m są rozwijane automatycznie)
+   NOWE ĆWICZENIA DOPISUJ TYLKO NA KOŃCU LIST (indeksy służą do zapisu błędów). */
+const TOPICS={
+s3:'3. osoba: -s / -es / -ies',doDoes:'do / does w pytaniach i przeczeniach',freq:'słowa częstotliwości i ich miejsce',psUse:'kiedy Present Simple (fakty, rozkłady)',
+be:'am / is / are + -ing',ingSpell:'pisownia -ing',stative:'czasowniki stanu (know, like, want…)',pcUse:'kiedy Present Continuous (Look!, now, plany)',
+did:'did + forma podstawowa',irr:'czasowniki nieregularne',ed:'regularne -ed',wasWere:'was / were',
+will:'will + forma podstawowa',wont:'won\'t = will not',willUse:'kiedy will (decyzje, opinie, obietnice)'};
 const T=[
 {id:'present-simple',name:'Present Simple',pl:'teraźniejszy prosty',col:'#2f6fde',zone:'always',tag:'zawsze, zwykle, fakty',sig:'do / does / he-she-it + -s',shape:'dots',
 uses:[['Nawyki i rutyna','I drink coffee every morning.','Piję kawę każdego ranka.'],['Fakty i prawdy ogólne','Water boils at 100 degrees.','Woda wrze w 100 stopniach.'],['Rozkłady jazdy i godziny otwarcia','The train leaves at 8:15.','Pociąg odjeżdża o 8:15.'],['Stany, uczucia, opinie','I like jazz and I know the answer.','Lubię jazz i znam odpowiedź.']],
@@ -137,8 +162,10 @@ kw:['always','usually','often','sometimes','rarely','never','every day','every w
 kwNote:'Słowa częstotliwości (always, usually, never…) stoją przed czasownikiem: I usually walk. Wyjątek: po „be” – She is always late. Wyrażenia typu every day stoją na końcu zdania.',
 tricks:[['He, she, it – „S” się mieści','W 3. osobie liczby pojedynczej czasownik dostaje -s: I work → he works.'],['Does „zjada” S','Jeśli w zdaniu jest does/doesn\'t, czasownik traci -s: Does she work? (nie: works).'],['Pisownia -es i -ies','-es po s, sh, ch, x, o: watches, goes. Spółgłoska + y → -ies: study → studies (ale play → plays).'],['Czasowniki stanu','know, like, want, need, love, understand – zwykle tylko w Present Simple, nie z -ing.']],
 errors:[['She work in Warsaw.','She works in Warsaw.','3. osoba = -s'],['Does he works?','Does he work?','does już ma -s'],['I am work every day.','I work every day.','bez am/is/are']],
-mc:[['She ___ to work by bus every day.',['goes','go','is going'],'every day = rutyna, she → -s.'],['___ you like coffee?',['Do','Does','Are'],'you → do.'],['My brother ___ meat.',['doesn\'t eat','don\'t eat','doesn\'t eats'],'brother = he → doesn\'t, a czasownik bez -s.'],['Water ___ at 100 degrees.',['boils','is boiling','boil'],'Fakt naukowy → Present Simple, it → -s.'],['They usually ___ dinner at 7.',['have','has','are having'],'usually = nawyk, they bez -s.'],['Where ___ she live?',['does','do','is'],'she → does.'],['I ___ late for work.  (never)',['am never','never am','am not never'],'Po „be” słowo częstotliwości stoi za nim. Never już przeczy – bez not.'],['The shop ___ at 9 a.m. every day.',['opens','open','is opening'],'Godziny otwarcia → Present Simple.']],
-ty:[['He ___ TV every evening. (watch)',['watches'],'he + czasownik na -ch → -es.'],['We ___ on Sundays. (not / work)',['do not work'],'we → don\'t + czasownik.'],['___ she speak English? (do)',['does'],'she → does.'],['My sister ___ medicine. (study)',['studies'],'spółgłoska + y → -ies.'],['I often ___ before bed. (read)',['read'],'I → bez końcówki.'],['He ___ fish. (not / like)',['does not like'],'he → doesn\'t + like (bez -s).'],['The sun ___ in the east. (rise)',['rises'],'Fakt + it → -s.'],['They ___ to the gym twice a week. (go)',['go'],'they → forma podstawowa.']]},
+mc:[['She ___ to work by bus every day.',['goes','go','is going'],'every day = rutyna, she → -s.','s3'],['___ you like coffee?',['Do','Does','Are'],'you → do.','doDoes'],['My brother ___ meat.',['doesn\'t eat','don\'t eat','doesn\'t eats'],'brother = he → doesn\'t, a czasownik bez -s.','doDoes'],['Water ___ at 100 degrees.',['boils','is boiling','boil'],'Fakt naukowy → Present Simple, it → -s.','psUse'],['They usually ___ dinner at 7.',['have','has','are having'],'usually = nawyk, they bez -s.','s3'],['Where ___ she live?',['does','do','is'],'she → does.','doDoes'],['I ___ late for work.  (never)',['am never','never am','am not never'],'Po „be” słowo częstotliwości stoi za nim. Never już przeczy – bez not.','freq'],['The shop ___ at 9 a.m. every day.',['opens','open','is opening'],'Godziny otwarcia → Present Simple.','psUse'],
+['He ___ his homework in the evening.',['does','do','is doing'],'he → does (tu „does” to czasownik główny „robić”).','s3'],['My parents ___ in Gdańsk.',['live','lives','are live'],'parents = they → bez -s.','s3'],['She ___ sugar in her tea.',['never puts','puts never','doesn\'t never put'],'never przed czasownikiem i bez drugiego przeczenia.','freq'],['___ the film start at 8?',['Does','Do','Is'],'the film = it → Does.','doDoes'],['I ___ understand this word.',['don\'t','doesn\'t','am not'],'I → don\'t.','doDoes'],['He ___ TV in the evenings.  (often)',['often watches','watches often','often watch'],'often przed czasownikiem, he → -es.','freq']],
+ty:[['He ___ TV every evening. (watch)',['watches'],'he + czasownik na -ch → -es.','s3'],['We ___ on Sundays. (not / work)',['do not work'],'we → don\'t + czasownik.','doDoes'],['___ she speak English? (do)',['does'],'she → does.','doDoes'],['My sister ___ medicine. (study)',['studies'],'spółgłoska + y → -ies.','s3'],['I often ___ before bed. (read)',['read'],'I → bez końcówki.','s3'],['He ___ fish. (not / like)',['does not like'],'he → doesn\'t + like (bez -s).','doDoes'],['The sun ___ in the east. (rise)',['rises'],'Fakt + it → -s.','psUse'],['They ___ to the gym twice a week. (go)',['go'],'they → forma podstawowa.','s3'],
+['She ___ the dishes every day. (wash)',['washes'],'she + czasownik na -sh → -es.','s3'],['___ they live near here? (do)',['do'],'they → do.','doDoes'],['The bus ___ at 7:30. (leave)',['leaves'],'Rozkład jazdy → Present Simple, it → -s.','psUse'],['My cat ___ milk. (not / drink)',['does not drink'],'cat = it → doesn\'t + drink.','doDoes'],['He ___ to Berlin every month. (fly)',['flies'],'spółgłoska + y → -ies.','s3'],['Where ___ you work? (do)',['do'],'you → do.','doDoes']]},
 {id:'present-continuous',name:'Present Continuous',pl:'teraźniejszy ciągły',col:'#e07a10',zone:'now',tag:'teraz, w tej chwili',sig:'am / is / are + -ing',shape:'wave',
 uses:[['Coś dzieje się teraz','I am reading a book now.','Teraz czytam książkę.'],['Sytuacja tymczasowa','I\'m learning English this year.','W tym roku uczę się angielskiego.'],['Umówione plany na przyszłość','I\'m meeting Anna tomorrow.','Jutro spotykam się z Anną.'],['Irytujące nawyki z always','You\'re always losing your keys!','Ciągle gubisz klucze!']],
 form:[['+','am / is / are + czasownik + -ing','She is cooking dinner.'],['−','am not / isn\'t / aren\'t + -ing','I\'m not sleeping.'],['?','Am / Is / Are + podmiot + -ing?','Are you working today? – Yes, I am.']],
@@ -146,8 +173,10 @@ kw:['now','right now','at the moment','currently','at present','Look!','Listen!'
 kwNote:'Look! i Listen! na początku zdania to prawie pewny sygnał -ing. now i at the moment stoją zwykle na końcu.',
 tricks:[['Kanapka: BE + -ing','-ing nigdy nie występuje sam. Zawsze przed nim am/is/are: I am working, nie: I working.'],['Wykrzyknik = -ing','Look! Listen! Be quiet! – ktoś zwraca uwagę na to, co dzieje się w tej sekundzie.'],['Pisownia -ing','make → making (znika -e), run → running (podwojenie), lie → lying (ie → y).'],['Czasowniki stanu nie lubią -ing','I know, I want, I like – nawet „teraz”. Nie mówimy: I am knowing.']],
 errors:[['I working now.','I am working now.','brak am'],['I am knowing him.','I know him.','know = stan'],['She is work.','She is working.','brak -ing']],
-mc:[['Look! It ___.',['is raining','rains','raining'],'Look! = dzieje się teraz → is + -ing.'],['I ___ to you right now.',['am listening','listen','listening'],'right now → am + -ing.'],['What ___ you doing?',['are','do','is'],'you → are.'],['She ___ TV at the moment.',['isn\'t watching','doesn\'t watch','not watching'],'at the moment → isn\'t + -ing.'],['I ___ the answer.',['know','am knowing','knowing'],'know to czasownik stanu – bez -ing.'],['They ___ a new house this year.',['are building','build','is building'],'this year = sytuacja tymczasowa, they → are.'],['Listen! Somebody ___ the piano.',['is playing','plays','are playing'],'Listen! → -ing, somebody → is.'],['We ___ Tom tomorrow at 5.',['are meeting','meet','meeting'],'Umówione spotkanie → Present Continuous.']],
-ty:[['She ___ dinner now. (cook)',['is cooking'],'now → is + -ing.'],['I ___ at the moment. (not / sleep)',['am not sleeping'],'I → am not + -ing.'],['___ you working today? (be)',['are'],'you → are.'],['Look! The children ___. (run)',['are running'],'run → running (podwojenie n).'],['He ___ in the garden right now. (sit)',['is sitting'],'sit → sitting.'],['We ___ an e-mail at the moment. (write)',['are writing'],'write → writing (znika -e).'],['Why ___ you laughing? (be)',['are'],'you → are.'],['I ___ a cake now. (make)',['am making'],'make → making.']]},
+mc:[['Look! It ___.',['is raining','rains','raining'],'Look! = dzieje się teraz → is + -ing.','pcUse'],['I ___ to you right now.',['am listening','listen','listening'],'right now → am + -ing.','be'],['What ___ you doing?',['are','do','is'],'you → are.','be'],['She ___ TV at the moment.',['isn\'t watching','doesn\'t watch','not watching'],'at the moment → isn\'t + -ing.','be'],['I ___ the answer.',['know','am knowing','knowing'],'know to czasownik stanu – bez -ing.','stative'],['They ___ a new house this year.',['are building','build','is building'],'this year = sytuacja tymczasowa, they → are.','pcUse'],['Listen! Somebody ___ the piano.',['is playing','plays','are playing'],'Listen! → -ing, somebody → is.','pcUse'],['We ___ Tom tomorrow at 5.',['are meeting','meet','meeting'],'Umówione spotkanie → Present Continuous.','pcUse'],
+['I ___ this cake. It\'s delicious!',['love','am loving','loving'],'love to czasownik stanu – bez -ing.','stative'],['She is ___ a letter now.',['writing','writeing','writting'],'write → writing: znika -e, bez podwajania.','ingSpell'],['They ___ playing tennis at the moment.',['are','is','do'],'they → are.','be'],['He is ___ in the sea right now.',['swimming','swiming','swimeing'],'swim → swimming: krótka sylaba, podwajamy m.','ingSpell'],['Be quiet! The baby ___.',['is sleeping','sleeps','sleep'],'Be quiet! = teraz → is + -ing.','pcUse'],['I ___ what you mean.',['understand','am understanding','understanding'],'understand to czasownik stanu.','stative']],
+ty:[['She ___ dinner now. (cook)',['is cooking'],'now → is + -ing.','be'],['I ___ at the moment. (not / sleep)',['am not sleeping'],'I → am not + -ing.','be'],['___ you working today? (be)',['are'],'you → are.','be'],['Look! The children ___. (run)',['are running'],'run → running (podwojenie n).','ingSpell'],['He ___ in the garden right now. (sit)',['is sitting'],'sit → sitting.','ingSpell'],['We ___ an e-mail at the moment. (write)',['are writing'],'write → writing (znika -e).','ingSpell'],['Why ___ you laughing? (be)',['are'],'you → are.','be'],['I ___ a cake now. (make)',['am making'],'make → making.','ingSpell'],
+['They ___ football now. (play)',['are playing'],'they → are + -ing.','be'],['Listen! She ___. (sing)',['is singing'],'Listen! → is + -ing.','pcUse'],['I ___ for the bus at the moment. (wait)',['am waiting'],'I → am + -ing.','be'],['Look! The dog ___ on the sofa. (lie)',['is lying'],'lie → lying (ie → y).','ingSpell'],['We ___ to music right now. (listen)',['are listening'],'we → are + -ing.','be'],['She ___ him very well. (know)',['knows'],'know = stan, więc bez -ing; she → -s.','stative']]},
 {id:'past-simple',name:'Past Simple',pl:'przeszły prosty',col:'#d72638',zone:'past',tag:'wczoraj, dawno temu',sig:'did / -ed / 2. forma',shape:'x-past',
 uses:[['Zakończona czynność z podanym czasem','I visited Paris in 2019.','Odwiedziłam Paryż w 2019.'],['Seria zdarzeń jedno po drugim','I got up, had breakfast and left.','Wstałam, zjadłam śniadanie i wyszłam.'],['Dawne nawyki i stany','When I was a child, I played the piano.','Gdy byłam dzieckiem, grałam na pianinie.']],
 form:[['+','czasownik + -ed lub 2. forma nieregularna','She worked. / She went home.'],['−','didn\'t + forma podstawowa','She didn\'t go home.'],['?','Did + podmiot + forma podstawowa?','Did you see it? – Yes, I did.']],
@@ -155,8 +184,10 @@ kw:['yesterday','last week','last year','two days ago','in 2019','when I was a c
 kwNote:'„ago” zawsze stoi po okresie czasu: three years ago. last week, yesterday, in 2019 – na początku lub na końcu zdania.',
 tricks:[['DID zabiera przeszłość','W pytaniu i przeczeniu did już „jest przeszły”, więc czasownik wraca do formy podstawowej: didn\'t go (nie: didn\'t went).'],['AGO = było i minęło','Widzisz ago, last, yesterday – bez zastanowienia Past Simple.'],['Wymowa -ed na trzy sposoby','/t/ worked, /d/ played, /ɪd/ wanted, needed (tylko po t i d słychać dodatkową sylabę).'],['Nieregularne w rodzinach','sing-sang, drink-drank, ring-rang · buy-bought, think-thought, bring-brought. Ucz grupami, nie alfabetycznie.']],
 errors:[['I didn\'t went.','I didn\'t go.','did + forma podstawowa'],['Did you saw it?','Did you see it?','did + forma podstawowa'],['I was go to school.','I went to school.','bez was']],
-mc:[['I ___ to London last year.',['went','go','have gone'],'last year → Past Simple, go → went.'],['She ___ come to the party yesterday.',['didn\'t','doesn\'t','wasn\'t'],'yesterday → didn\'t + come.'],['___ you see the match last night?',['Did','Do','Were'],'last night → Did + see.'],['We ___ tired after the trip.',['were','was','did'],'we → were.'],['He ___ his keys two days ago.',['lost','loses','losed'],'ago → Past Simple, lose → lost (nieregularny).'],['They didn\'t ___ the bus.',['catch','caught','catched'],'Po didn\'t forma podstawowa.'],['When I was a child, I ___ in Kraków.',['lived','live','was live'],'Dawny stan → -ed.'],['What ___ you do last weekend?',['did','do','were'],'last weekend → did.']],
-ty:[['I ___ a new phone yesterday. (buy)',['bought'],'buy → bought (nieregularny).'],['She ___ me last week. (not / call)',['did not call'],'didn\'t + call.'],['___ you enjoy the concert? (do)',['did'],'Przeszłość → Did.'],['We ___ at home last night. (be)',['were'],'we → were.'],['He ___ football two days ago. (play)',['played'],'regularny → -ed.'],['They ___ a whale in 2019. (see)',['saw'],'see → saw.'],['I ___ to work on Monday. (not / go)',['did not go'],'didn\'t + go.'],['My parents ___ in 1985. (meet)',['met'],'meet → met.']]},
+mc:[['I ___ to London last year.',['went','go','have gone'],'last year → Past Simple, go → went.','irr'],['She ___ come to the party yesterday.',['didn\'t','doesn\'t','wasn\'t'],'yesterday → didn\'t + come.','did'],['___ you see the match last night?',['Did','Do','Were'],'last night → Did + see.','did'],['We ___ tired after the trip.',['were','was','did'],'we → were.','wasWere'],['He ___ his keys two days ago.',['lost','loses','losed'],'ago → Past Simple, lose → lost (nieregularny).','irr'],['They didn\'t ___ the bus.',['catch','caught','catched'],'Po didn\'t forma podstawowa.','did'],['When I was a child, I ___ in Kraków.',['lived','live','was live'],'Dawny stan → -ed.','ed'],['What ___ you do last weekend?',['did','do','were'],'last weekend → did.','did'],
+['I ___ at home yesterday.',['was','were','am'],'I → was.','wasWere'],['She ___ a lovely dress last week.',['wore','weared','wear'],'wear → wore (nieregularny).','irr'],['We ___ the museum last summer.',['visited','visit','visitted'],'visit → visited, bez podwajania t.','ed'],['Where ___ you yesterday?',['were','was','did'],'you → were.','wasWere'],['___ he call you last night?',['Did','Does','Was'],'last night → Did + call.','did'],['They ___ English at school two years ago.',['studied','studyed','study'],'spółgłoska + y → -ied.','ed']],
+ty:[['I ___ a new phone yesterday. (buy)',['bought'],'buy → bought (nieregularny).','irr'],['She ___ me last week. (not / call)',['did not call'],'didn\'t + call.','did'],['___ you enjoy the concert? (do)',['did'],'Przeszłość → Did.','did'],['We ___ at home last night. (be)',['were'],'we → were.','wasWere'],['He ___ football two days ago. (play)',['played'],'regularny → -ed.','ed'],['They ___ a whale in 2019. (see)',['saw'],'see → saw.','irr'],['I ___ to work on Monday. (not / go)',['did not go'],'didn\'t + go.','did'],['My parents ___ in 1985. (meet)',['met'],'meet → met.','irr'],
+['She ___ a letter yesterday. (write)',['wrote'],'write → wrote.','irr'],['I ___ tired last night. (be)',['was'],'I → was.','wasWere'],['We ___ the film last night. (not / like)',['did not like'],'didn\'t + like.','did'],['He ___ the door ten minutes ago. (open)',['opened'],'regularny → -ed.','ed'],['They ___ a lot of photos in Rome. (take)',['took'],'take → took.','irr'],['I ___ my keys yesterday. (find)',['found'],'find → found.','irr']]},
 {id:'future-simple',name:'Future Simple',pl:'przyszły prosty (will)',col:'#0e9f8f',zone:'future',tag:'jutro, myślę, że…',sig:'will / won\'t + forma podstawowa',shape:'x-future',
 uses:[['Decyzja podjęta w tej chwili','The phone is ringing. I\'ll get it!','Dzwoni telefon. Odbiorę!'],['Przewidywania i opinie','I think it will rain tomorrow.','Myślę, że jutro będzie padać.'],['Obietnice, propozycje, prośby','I\'ll call you. Will you help me?','Zadzwonię. Pomożesz mi?'],['Fakty z przyszłości','I will be 40 next year.','W przyszłym roku skończę 40 lat.']],
 form:[['+','will + forma podstawowa (tak samo dla wszystkich)','She will help you.'],['−','won\'t (= will not) + forma podstawowa','She won\'t come.'],['?','Will + podmiot + forma podstawowa?','Will you help me? – Yes, I will.']],
@@ -164,46 +195,75 @@ kw:['tomorrow','next week','next year','soon','in 2030','in two days','I think',
 kwNote:'I think, I\'m sure, I hope, I promise stoją na początku zdania, probably – zaraz po will: He will probably come.',
 tricks:[['Will = jedna forma dla wszystkich','Bez -s i bez „to”: she will go (nie: will goes, will to go).'],['„Myślę, że…” → will','I think, probably, maybe, I\'m sure – to opinia o przyszłości, więc will.'],['Won\'t to nie want','won\'t /wəʊnt/ = will not. want /wɒnt/ = chcieć. Słuchaj różnicy w odsłuchu.'],['Spontanicznie = will','Decyzja w tej sekundzie: I\'ll take it! Plan ustalony wcześniej to osobny moduł (be going to).']],
 errors:[['She will goes.','She will go.','po will bez -s'],['I will to call you.','I will call you.','bez to'],['I willn\'t come.','I won\'t come.','won\'t']],
-mc:[['The phone is ringing. I ___ it!',['\'ll answer','answer','answered'],'Decyzja w tej chwili → will.'],['I think it ___ tomorrow.',['will rain','rains','rained'],'I think + tomorrow → will.'],['She ___ be 30 next year.',['will','wills','is'],'will bez -s dla wszystkich.'],['Don\'t worry, I ___ tell anyone.',['won\'t','don\'t','willn\'t'],'Obietnica → won\'t.'],['___ you help me, please?',['Will','Do','Are'],'Prośba → Will you…?'],['Maybe they ___ late.',['will be','will are','are be'],'Po will forma podstawowa: be.'],['I promise I ___ you tomorrow.',['will call','call','called'],'I promise → will.'],['He probably ___ the exam.',['will pass','will passes','passes'],'probably → will + forma podstawowa.']],
-ty:[['I ___ you with your bags. (help)',['will help'],'Propozycja → will + help.'],['She ___ tomorrow. (not / come)',['will not come'],'won\'t + come.'],['___ you open the window, please? (will)',['will'],'Prośba → Will.'],['I think we ___ the match. (win)',['will win'],'I think → will.'],['They ___ here soon. (be)',['will be'],'soon → will be.'],['He ___ your birthday. (not / forget)',['will not forget'],'won\'t + forget.'],['Maybe it ___ next week. (snow)',['will snow'],'maybe → will.'],['I promise I ___ you. (call)',['will call'],'I promise → will.']]}
+mc:[['The phone is ringing. I ___ it!',['\'ll answer','answer','answered'],'Decyzja w tej chwili → will.','willUse'],['I think it ___ tomorrow.',['will rain','rains','rained'],'I think + tomorrow → will.','willUse'],['She ___ be 30 next year.',['will','wills','is'],'will bez -s dla wszystkich.','will'],['Don\'t worry, I ___ tell anyone.',['won\'t','don\'t','willn\'t'],'Obietnica → won\'t.','wont'],['___ you help me, please?',['Will','Do','Are'],'Prośba → Will you…?','willUse'],['Maybe they ___ late.',['will be','will are','are be'],'Po will forma podstawowa: be.','will'],['I promise I ___ you tomorrow.',['will call','call','called'],'I promise → will.','willUse'],['He probably ___ the exam.',['will pass','will passes','passes'],'probably → will + forma podstawowa.','will'],
+['It\'s cold. I ___ the window.',['\'ll close','close','closed'],'Decyzja w tej chwili → will.','willUse'],['I\'m sure she ___ like this film. It\'s boring.',['won\'t','doesn\'t','willn\'t'],'Przewidywanie, przeczenie → won\'t.','wont'],['Will you ___ me tomorrow?',['call','calls','to call'],'Po will forma podstawowa, bez to.','will'],['I hope you ___ better soon.',['will feel','feel will','will feels'],'will + forma podstawowa.','will'],['Next year she ___ 50.',['will be','will is','be'],'Po will zawsze be.','will'],['___ it rain tomorrow?',['Will','Does','Is'],'Pytanie o przyszłość → Will.','willUse']],
+ty:[['I ___ you with your bags. (help)',['will help'],'Propozycja → will + help.','will'],['She ___ tomorrow. (not / come)',['will not come'],'won\'t + come.','wont'],['___ you open the window, please? (will)',['will'],'Prośba → Will.','willUse'],['I think we ___ the match. (win)',['will win'],'I think → will.','willUse'],['They ___ here soon. (be)',['will be'],'soon → will be.','will'],['He ___ your birthday. (not / forget)',['will not forget'],'won\'t + forget.','wont'],['Maybe it ___ next week. (snow)',['will snow'],'maybe → will.','will'],['I promise I ___ you. (call)',['will call'],'I promise → will.','willUse'],
+['I ___ you a postcard. (send)',['will send'],'will + forma podstawowa.','will'],['Don\'t worry, I ___ late. (not / be)',['will not be'],'won\'t + be.','wont'],['I\'m hungry. I think I ___ a sandwich. (make)',['will make'],'Decyzja teraz → will.','willUse'],['She probably ___ the job. (get)',['will get'],'probably → will.','will'],['I\'m sure you ___ the exam. (pass)',['will pass'],'I\'m sure → will.','willUse'],['I promise we ___ it again. (not / do)',['will not do'],'Obietnica → won\'t.','wont']]}
 ];
 const SOON=['Present Perfect','Past Continuous','be going to','Present Perfect Continuous','Past Perfect','Future Continuous','Future Perfect'];
-const TRICKS=[['Słowo-sygnał decyduje','Zanim wybierzesz czas, znajdź w zdaniu słowo kluczowe (yesterday, now, every day, tomorrow). To ono podpowiada odpowiedź.'],['Posiłkowy robi robotę','Pytanie i przeczenie zawsze budujesz przez do/does, did, am/is/are albo will. Główny czasownik wtedy się nie zmienia.'],['Jedna „końcówka” na zdanie','Albo -s, albo does. Albo -ed, albo did. Nigdy obie naraz: Does he work? Did she go?'],['Myśl obrazkiem','Kropki = regularnie, fala = trwa teraz, X za tobą = zakończone, X przed tobą = przyszłość. Każdy moduł ma swój rysunek.'],['Shadowing','Odsłuchaj zdanie przyciskiem głośnika i powtórz na głos 3 razy, za każdym razem zmieniając podmiot: I, she, they.'],['Powtórki błędów','Strona zapamiętuje pytania, w których się pomylisz. Wróć do nich następnego dnia przyciskiem „Powtórz błędy”.'],['Zasada 80/20','Te cztery czasy wystarczą do większości codziennych rozmów. Opanuj je dobrze, zanim przejdziesz dalej.']];
+const TRICKS=[['Słowo-sygnał decyduje','Zanim wybierzesz czas, znajdź w zdaniu słowo kluczowe (yesterday, now, every day, tomorrow). To ono podpowiada odpowiedź.'],['Posiłkowy robi robotę','Pytanie i przeczenie zawsze budujesz przez do/does, did, am/is/are albo will. Główny czasownik wtedy się nie zmienia.'],['Jedna „końcówka” na zdanie','Albo -s, albo does. Albo -ed, albo did. Nigdy obie naraz: Does he work? Did she go?'],['Myśl obrazkiem','Kropki = regularnie, fala = trwa teraz, X za tobą = zakończone, X przed tobą = przyszłość. Każdy moduł ma swój rysunek.'],['Shadowing','Odsłuchaj zdanie przyciskiem głośnika i powtórz na głos 3 razy, za każdym razem zmieniając podmiot: I, she, they.'],['Słabe punkty','Strona liczy, w których tematach się mylisz, i częściej podsuwa zadania właśnie z nich. Wracaj do nich następnego dnia.'],['Zasada 80/20','Te cztery czasy wystarczą do większości codziennych rozmów. Opanuj je dobrze, zanim przejdziesz dalej.']];
+const ROUND=8;
+
+/* ===== NARZĘDZIA ===== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-let store={};try{store=JSON.parse(localStorage.getItem('eng-tenses')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('eng-tenses',JSON.stringify(store))}catch(e){}};
-const st=id=>store[id]||(store[id]={mc:0,ty:0,wmc:[],wty:[]});
+let store={};try{store=JSON.parse(localStorage.getItem('eng-tenses-v2')||'{}')}catch(e){}
+store.t=store.t||{};store.top=store.top||{};store.miss=store.miss||{};
+const save=()=>{try{localStorage.setItem('eng-tenses-v2',JSON.stringify(store))}catch(e){}};
+const st=id=>store.t[id]||(store.t[id]={mc:0,ty:0});
 const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.88;speechSynthesis.speak(u)}catch(e){}};
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
 const spk=t=>`<button class="spk" data-say="${esc(t)}" aria-label="Odsłuchaj">${SPK}</button>`;
 const norm=s=>(' '+s.toLowerCase().replace(/[’‘`]/g,"'").replace(/won't/g,'will not').replace(/can't/g,'cannot').replace(/n't/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'s\b/g,' is').replace(/'ll\b/g,' will').replace(/[.,!?]/g,' ')+' ').replace(/\s+/g,' ').trim();
 const byId=id=>T.find(t=>t.id===id);
+const tenseOfTopic=k=>T.find(t=>t.mc.some(x=>x[3]===k)||t.ty.some(x=>x[3]===k));
+const pl=(n,a,b,c)=>n+' '+(n===1?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c);
+const errRate=k=>{const s=store.top[k];return s&&s.n?(s.n-s.ok)/s.n:0};
+const record=(t,mode,idx,ok)=>{const it=t[mode][idx],k=it[3],s=store.top[k]||(store.top[k]={ok:0,n:0});s.n++;if(ok)s.ok++;
+const mk=t.id+'|'+mode+'|'+idx;if(ok){if(store.miss[mk]>1)store.miss[mk]--;else delete store.miss[mk]}else store.miss[mk]=(store.miss[mk]||0)+1;save()};
 
-/* mapa */
+/* ===== MAPA ===== */
 const chipsOf=z=>T.filter(t=>t.zone===z).map(t=>t.kw.map(k=>`<button class="chip" style="--c:${t.col}" data-kw="${esc(k)}" data-t="${t.id}">${esc(k)}</button>`).join('')).join('');
 const zone=(z,lab)=>{const t=T.find(x=>x.zone===z);return `<div class="zone" style="--c:${t.col}"><h3>${lab} <b>→ ${t.name}</b></h3><div class="chips">${chipsOf(z)}</div></div>`};
 $('#map').innerHTML=`<div class="always">${zone('always','Regularnie, zawsze')}</div><div class="axis"><div class="dots"></div><span class="now">TERAZ</span></div><div class="three">${zone('past','Przeszłość')}${zone('now','Teraz')}${zone('future','Przyszłość')}</div><div class="tip" id="tip">Dotknij dowolnego słowa powyżej.</div>`;
 $('#map').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const t=byId(b.dataset.t);
 document.querySelectorAll('#map .chip.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
 const tip=$('#tip');tip.style.setProperty('--c',t.col);tip.innerHTML=`<b>„${esc(b.dataset.kw)}”</b> → <b style="color:${t.col}">${t.name}</b> (${t.pl}): ${esc(t.sig)}. <a href="#${t.id}">Otwórz moduł</a>`});
-
 $('#tricks').innerHTML=TRICKS.map(x=>`<div class="card"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('');
 
-/* detektor */
+/* ===== DETEKTOR ===== */
 const POOL=T.flatMap(t=>t.kw.map(k=>({k,t:t.id})));
 const det={streak:0,best:0,cur:null};
 const detNew=()=>{det.cur=POOL[Math.random()*POOL.length|0];detDraw()};
-const detDraw=(res)=>{$('#det').innerHTML=`<div class="word">${esc(det.cur.k)}</div><div><div class="tb">${T.map(t=>`<button style="--c:${t.col}" data-d="${t.id}" ${res?'disabled':''} class="${res?(t.id===det.cur.t?'ok':'no'):''}">${t.name}</button>`).join('')}</div><p class="fb">${res==='ok'?'<span class="y">Dobrze!</span> ':res==='bad'?`<span class="n">Nie tym razem.</span> „${esc(det.cur.k)}” to sygnał czasu ${byId(det.cur.t).name}. `:''}Seria: <b>${det.streak}</b> · rekord: <b>${det.best}</b></p>${res==='bad'?'<button class="go" style="--c:var(--ink);background:var(--ink);color:var(--bg)" data-next>Dalej</button>':''}</div>`};
+const detDraw=res=>{$('#det').innerHTML=`<div class="word">${esc(det.cur.k)}</div><div><div class="tb">${T.map(t=>`<button style="--c:${t.col}" data-d="${t.id}" ${res?'disabled':''} class="${res?(t.id===det.cur.t?'ok':'no'):''}">${t.name}</button>`).join('')}</div><p class="fb">${res==='ok'?'<span class="y">Dobrze!</span> ':res==='bad'?`<span class="n">Nie tym razem.</span> „${esc(det.cur.k)}” to sygnał czasu ${byId(det.cur.t).name}. `:''}Seria: <b>${det.streak}</b> · rekord: <b>${det.best}</b></p>${res==='bad'?'<button class="go" style="background:var(--ink);border-color:var(--ink);color:var(--bg)" data-next>Dalej</button>':''}</div>`};
 $('#det').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.hasAttribute('data-next'))return detNew();
 if(!b.dataset.d)return;if(b.dataset.d===det.cur.t){det.streak++;det.best=Math.max(det.best,det.streak);detDraw('ok');setTimeout(detNew,800)}else{det.streak=0;detDraw('bad')}});
 detNew();
 
-/* zakładki */
+/* ===== SŁABE PUNKTY I RAPORT ===== */
+const weakList=()=>Object.keys(store.top).filter(k=>TOPICS[k]&&store.top[k].n>=2&&errRate(k)>0).sort((a,b)=>errRate(b)-errRate(a)||store.top[b].n-store.top[a].n);
+const drawWeak=()=>{const w=weakList().slice(0,6),done=Object.values(store.top).reduce((a,s)=>a+s.n,0);
+$('#weak').innerHTML=!w.length?`<p class="muted">${done?'Na razie bez słabych punktów – tak trzymaj! Rozwiązuj dalej, a strona będzie śledzić Twoje wyniki.':'Rozwiąż kilka quizów w modułach poniżej. Tutaj pojawią się tematy, w których najczęściej się mylisz, z przyciskiem do ćwiczenia właśnie ich.'}</p>`:
+w.map(k=>{const t=tenseOfTopic(k),s=store.top[k],p=Math.round(errRate(k)*100);return `<div class="wk" style="--c:${t.col}"><div class="wt"><b>${esc(TOPICS[k])}</b><span class="muted">${t.name} · ${pl(s.n-s.ok,'błąd','błędy','błędów')} na ${pl(s.n,'próbę','próby','prób')}</span><span class="wbar"><i style="width:${p}%"></i></span></div><button class="go" data-topic="${k}">Ćwicz</button></div>`}).join('')};
+const report=()=>{const d=new Date().toLocaleDateString('pl-PL'),L=['Raport postępów – angielski ('+d+')','','Najlepsze wyniki (pełny quiz):'];
+T.forEach(t=>{const s=st(t.id);L.push('- '+t.name+': wybór '+s.mc+'%, wpisywanie '+s.ty+'%')});
+L.push('','Słabe tematy:');const w=weakList();if(!w.length)L.push('- brak (lub za mało prób)');
+w.forEach(k=>{const s=store.top[k];L.push('- ['+k+'] '+TOPICS[k]+' ('+tenseOfTopic(k).name+'): '+pl(s.n-s.ok,'błąd','błędy','błędów')+' na '+pl(s.n,'próbę','próby','prób'))});
+L.push('','Najczęściej mylone zadania:');const m=Object.entries(store.miss).sort((a,b)=>b[1]-a[1]).slice(0,10);if(!m.length)L.push('- brak');
+m.forEach(([key,c])=>{const [id,mode,i]=key.split('|'),t=byId(id),it=t&&t[mode]&&t[mode][+i];if(it)L.push('- ['+t.name+', '+(mode==='mc'?'wybór':'wpisywanie')+'] '+it[0]+' → '+it[1][0]+' ('+c+'×)')});
+return L.join('\n')};
+$('#weakbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.topic){const k=b.dataset.topic,t=tenseOfTopic(k);cur=t;history.replaceState(null,'','#'+t.id);render(k);$('#quizzes').scrollIntoView({behavior:'smooth',block:'start'});return}
+if(b.id==='rep'){const txt=report(),ta=$('#reptxt');ta.value=txt;ta.hidden=false;ta.select();
+const done=ok=>{$('#repmsg').textContent=ok?'Skopiowano. Wklej raport w czacie z Claude, a dopiszę ćwiczenia z Twoich słabych tematów.':'Zaznacz tekst poniżej i skopiuj go ręcznie.'};
+try{navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false))}catch(err){done(false)}}});
+
+/* ===== MODUŁY ===== */
 let cur=T[0];
-const tabs=()=>{$('#tabs').innerHTML=T.map(t=>{const s=st(t.id),p=Math.round((s.mc+s.ty)/(t.mc.length+t.ty.length)*100);return `<button class="tab ${t===cur?'on':''}" style="--c:${t.col}" data-tab="${t.id}">${t.name}<small>${t.tag}</small><span class="m" title="Najlepszy wynik ${p}%"><i style="width:${p}%"></i></span></button>`}).join('')};
+const pct=t=>{const s=st(t.id);return Math.round((s.mc+s.ty)/2)};
+const tabs=()=>{$('#tabs').innerHTML=T.map(t=>{const p=pct(t);return `<button class="tab ${t===cur?'on':''}" style="--c:${t.col}" data-tab="${t.id}">${t.name}<small>${t.tag}</small><span class="m" title="Najlepszy wynik ${p}%"><i style="width:${p}%"></i></span></button>`}).join('')};
 $('#soon').textContent='Wkrótce: '+SOON.join(', ')+'.';
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)location.hash=b.dataset.tab});
 
@@ -214,9 +274,11 @@ const X=x=>`<path d="M${x-14} 36 l28 28 M${x+14} 36 l-28 28" stroke="${c}" strok
 if(k==='x-past')m=X(140);if(k==='x-future')m=`<path d="M306 30 Q380 4 440 30" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="6 6"/>`+X(460);
 return `<svg viewBox="0 0 600 100" role="img" aria-label="Rysunek czasu na osi" style="color:var(--ink)">${ax}${m}</svg>`};
 const fill=s=>esc(s).replace('___','<span class="gap">&nbsp;</span>');
+const bare=s=>s.replace(/\s*\([^)]*\)\s*$/,'');
+const sentence=it=>{const s=bare(it[0]).replace('___',it[1][0]).replace(/\s+/g,' ').replace(/ '(ll|s|m|re)\b/g,"'$1");return s.charAt(0).toUpperCase()+s.slice(1)};
 
 const Q={};
-const render=()=>{const t=cur;tabs();
+const render=topic=>{const t=cur;tabs();
 $('#mod').innerHTML=`<div class="mod" style="--c:${t.col}">
 <h2>${t.name} <span class="muted" style="font-size:.6em">– czas ${t.pl}</span></h2>
 <div class="shape">${shapeSvg(t.shape,t.col)}<div class="lb"><span>przeszłość</span><span>teraz</span><span>przyszłość</span></div></div>
@@ -225,51 +287,54 @@ $('#mod').innerHTML=`<div class="mod" style="--c:${t.col}">
 <div class="sec kwrow"><h3>Słowa kluczowe – Twoje podpowiedzi</h3><div class="chips">${t.kw.map(k=>`<span class="chip" style="display:inline-flex;align-items:center">${esc(k)}</span>`).join('')}</div><p class="hint">${esc(t.kwNote)}</p></div>
 <div class="sec"><h3>Triki</h3><div class="grid">${t.tricks.map(x=>`<div class="card"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('')}</div></div>
 <div class="sec"><h3>Typowe błędy Polaków</h3><table class="err"><thead><tr><th>Źle</th><th>Dobrze</th><th>Dlaczego</th></tr></thead><tbody>${t.errors.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="muted">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
-<div class="sec two"><div><h3>Quiz: wybierz odpowiedź</h3><div class="qz" id="qz-mc"></div></div><div><h3>Quiz: wpisz sam</h3><div class="qz" id="qz-ty"></div></div></div>
+<div class="sec two" id="quizzes"><div><h3>Quiz: wybierz odpowiedź</h3><div class="qz" id="qz-mc"></div></div><div><h3>Quiz: wpisz sam</h3><div class="qz" id="qz-ty"></div></div></div>
 </div>`;
-start('mc');start('ty')};
+start('mc',topic);start('ty',topic)};
 
-const start=(mode,onlyWrong)=>{const s=st(cur.id),list=cur[mode].map((_,i)=>i),w=s['w'+mode];
-Q[mode]={items:shuf(onlyWrong&&w.length?w:list),i:0,score:0,wrong:[],done:false,ans:false};draw(mode)};
+/* dobór zadań: najpierw często mylone i ze słabych tematów, reszta losowo */
+const pick=(mode,topic)=>{const t=cur,all=t[mode].map((_,i)=>i);
+if(topic)return shuf(all.filter(i=>t[mode][i][3]===topic)).slice(0,ROUND);
+return all.map(i=>({i,w:Math.random()+(store.miss[t.id+'|'+mode+'|'+i]||0)*1.5+errRate(t[mode][i][3])*2})).sort((a,b)=>b.w-a.w).slice(0,ROUND).map(x=>x.i).sort(()=>Math.random()-.5)};
+const start=(mode,topic)=>{let items=pick(mode,topic);if(!items.length){topic=null;items=pick(mode)}
+Q[mode]={items,i:0,score:0,ans:false,topic:topic||null};draw(mode)};
 const draw=mode=>{const q=Q[mode],box=$('#qz-'+mode),t=cur;if(!box)return;
-if(q.i>=q.items.length){const s=st(t.id),tot=q.items.length,full=tot===t[mode].length;
-if(full)s[mode]=Math.max(s[mode],q.score);
-const keep=s['w'+mode].filter(x=>!q.items.includes(x));s['w'+mode]=[...new Set([...keep,...q.wrong])];save();tabs();
-const msg=q.score===tot?'Perfekcyjnie!':q.score>=tot*.75?'Bardzo dobrze!':q.score>=tot/2?'Nieźle, powtórz triki.':'Wróć do teorii i spróbuj jeszcze raz.';
-box.innerHTML=`<div class="big">${q.score}/${tot}</div><p><b>${msg}</b></p><p class="muted">Najlepszy wynik w pełnym quizie: ${s[mode]}/${t[mode].length}</p><div class="row"><button class="go" data-a="again">Jeszcze raz</button>${s['w'+mode].length?`<button data-a="wrong">Powtórz błędy (${s['w'+mode].length})</button>`:''}</div>`;return}
+const tag=q.topic?`<p class="topicbar">Ćwiczysz temat: <b>${esc(TOPICS[q.topic])}</b> <button data-a="mix">Wróć do mieszanki</button></p>`:'';
+if(q.i>=q.items.length){const s=st(t.id),tot=q.items.length,p=Math.round(q.score/tot*100);
+if(!q.topic)s[mode]=Math.max(s[mode],p);save();tabs();drawWeak();
+const msg=q.score===tot?'Perfekcyjnie!':q.score>=tot*.75?'Bardzo dobrze!':q.score>=tot/2?'Nieźle – zajrzyj do trików.':'Wróć do teorii i spróbuj jeszcze raz.';
+const w=weakList().filter(k=>tenseOfTopic(k)===t)[0];
+box.innerHTML=tag+`<div class="big">${q.score}/${tot}</div><p><b>${msg}</b></p><p class="muted">Najlepszy wynik w mieszance: ${s[mode]}%</p><div class="row"><button class="go" data-a="again">Nowa runda</button>${w?`<button data-topicq="${w}">Ćwicz: ${esc(TOPICS[w])}</button>`:''}</div>`;return}
 const it=t[mode][q.items[q.i]];
-const head=`<div class="qhead"><span>Pytanie ${q.i+1} z ${q.items.length}</span><span>Wynik: ${q.score}</span></div><div class="bar"><i style="width:${q.i/q.items.length*100}%"></i></div>`;
+const head=tag+`<div class="qhead"><span>Pytanie ${q.i+1} z ${q.items.length}</span><span>Wynik: ${q.score}</span></div><div class="bar"><i style="width:${q.i/q.items.length*100}%"></i></div>`;
 if(mode==='mc'){q.opts=shuf(it[1].map((o,k)=>({o,ok:k===0})));
 box.innerHTML=head+`<p class="qs">${fill(it[0])}</p><div class="opts">${q.opts.map((x,k)=>`<button class="opt" data-o="${k}">${esc(x.o)}</button>`).join('')}</div><div class="fb"></div>`}
 else{const parts=esc(it[0]).split('___');
 box.innerHTML=head+`<p class="qs">${parts[0]}<input id="ans" aria-label="Twoja odpowiedź" autocomplete="off" autocapitalize="off" spellcheck="false">${parts[1]||''}</p><div class="row"><button class="go" data-a="check">Sprawdź</button><button data-a="hint">Podpowiedź</button></div><div class="fb"></div>`;
-const inp=box.querySelector('#ans');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q.ans?next('ty'):check()}});setTimeout(()=>inp.focus({preventScroll:true}),0)}};
+const inp=box.querySelector('#ans');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}})}};
 const next=mode=>{Q[mode].i++;Q[mode].ans=false;draw(mode)};
-const full=s=>s.replace(/\s*\([^)]*\)\s*$/,'');
-const check=()=>{const q=Q.ty;if(q.ans)return;const box=$('#qz-ty'),it=cur.ty[q.items[q.i]],inp=box.querySelector('#ans'),v=norm(inp.value);
+const check=()=>{const q=Q.ty;if(q.ans)return;const box=$('#qz-ty'),idx=q.items[q.i],it=cur.ty[idx],inp=box.querySelector('#ans'),v=norm(inp.value);
 if(!v){inp.focus();return}
-q.ans=true;inp.disabled=true;const ok=it[1].some(a=>norm(a)===v);
-if(ok)q.score++;else q.wrong.push(q.items[q.i]);
-const sent=full(it[0]).replace('___',it[1][0]).replace(/^(.)/,c=>c.toUpperCase());
+q.ans=true;inp.disabled=true;const ok=it[1].some(a=>norm(a)===v);if(ok)q.score++;record(cur,'ty',idx,ok);
+const sent=sentence(it);
 box.querySelector('.fb').innerHTML=`${ok?'<span class="y">Dobrze!</span>':`<span class="n">Poprawnie:</span> <b>${esc(it[1][0])}</b>`} · ${esc(it[2])}<div class="ex"><div class="t"><b>${esc(sent)}</b></div>${spk(sent)}</div><div class="row"><button class="go" data-a="next">Dalej</button></div>`;
 box.querySelector('[data-a=next]').focus({preventScroll:true})};
 
 $('#mod').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.dataset.say)return say(b.dataset.say);
 const box=b.closest('.qz');if(!box)return;const mode=box.id.slice(3),q=Q[mode],a=b.dataset.a;
-if(a==='again')return start(mode);if(a==='wrong')return start(mode,true);if(a==='next')return next(mode);
+if(b.dataset.topicq)return render(b.dataset.topicq);
+if(a==='mix'){start('mc');start('ty');return}
+if(a==='again')return start(mode,q.topic);if(a==='next')return next(mode);
 if(a==='check')return check();
 if(a==='hint'){const it=cur.ty[q.items[q.i]];box.querySelector('.fb').innerHTML=`<div class="hint">${esc(it[2])}</div>`;return}
-if(b.dataset.o!==undefined&&!q.ans){q.ans=true;const k=+b.dataset.o,it=cur.mc[q.items[q.i]],ok=q.opts[k].ok;
+if(b.dataset.o!==undefined&&!q.ans){q.ans=true;const k=+b.dataset.o,idx=q.items[q.i],it=cur.mc[idx],ok=q.opts[k].ok;
 box.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(q.opts[i].ok)x.classList.add('ok')});
-if(ok)q.score++;else{b.classList.add('bad');q.wrong.push(q.items[q.i])}
-const sent=it[0].replace(/\s*\([^)]*\)\s*$/,'').replace('___',it[1][0]).replace(/\s+/g,' ');
+if(ok)q.score++;else b.classList.add('bad');record(cur,'mc',idx,ok);
+const sent=sentence(it);
 box.querySelector('.fb').innerHTML=`${ok?'<span class="y">Dobrze!</span>':'<span class="n">Nie.</span>'} ${esc(it[2])}<div class="ex"><div class="t"><b>${esc(sent)}</b></div>${spk(sent)}</div><div class="row"><button class="go" data-a="next">Dalej</button></div>`}});
-$('#det').addEventListener('click',()=>{},{passive:true});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b&&!b.closest('#mod'))say(b.dataset.say)});
 
 const route=()=>{const t=byId(location.hash.slice(1));if(t){cur=t;render();$('#tabs').scrollIntoView({behavior:'smooth',block:'start'})}else if(!$('#mod').innerHTML)render()};
-window.addEventListener('hashchange',route);route();
+window.addEventListener('hashchange',route);route();drawWeak();
 }
 </script>
 </body>
